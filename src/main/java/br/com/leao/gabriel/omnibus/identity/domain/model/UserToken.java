@@ -27,7 +27,7 @@ public class UserToken {
   private final Long id;
   private final String userId;
   private final String codeHash;
-  private final OtpType type;
+  private final TokenType type;
   private final String targetEmail;
   private final int attempts;
   private final TokenStatus tokenStatus;
@@ -40,7 +40,7 @@ public class UserToken {
       Long id,
       String userId,
       String codeHash,
-      OtpType type,
+      TokenType type,
       String targetEmail,
       int attempts,
       TokenStatus tokenStatus,
@@ -65,9 +65,9 @@ public class UserToken {
   /**
    * Issues a new token for activation or password reset.
    */
-  public static UserToken issue(String userId, String codeHash, OtpType type, Instant expiresAt) {
+  public static UserToken issue(String userId, String codeHash, TokenType type, Instant expiresAt) {
 
-    if (type == OtpType.EMAIL_CHANGE) {
+    if (type == TokenType.EMAIL_CHANGE) {
       throw new IllegalArgumentException("Use issueForEmailChange(...) for EMAIL_CHANGE tokens");
     }
 
@@ -97,7 +97,7 @@ public class UserToken {
         null,
         userId,
         codeHash,
-        OtpType.EMAIL_CHANGE,
+        TokenType.EMAIL_CHANGE,
         targetEmail,
         0,
         TokenStatus.ACTIVE,
@@ -114,7 +114,7 @@ public class UserToken {
       Long id,
       String userId,
       String codeHash,
-      OtpType type,
+      TokenType type,
       String targetEmail,
       int attempts,
       TokenStatus status,
@@ -153,7 +153,9 @@ public class UserToken {
 
     int newAttempts = attempts + 1;
 
-    TokenStatus newStatus = newAttempts >= MAX_ATTEMPTS ? TokenStatus.REVOKED : TokenStatus.ACTIVE;
+    boolean exhausted = newAttempts >= MAX_ATTEMPTS;
+    TokenStatus newStatus = exhausted ? TokenStatus.REVOKED : TokenStatus.ACTIVE;
+    Instant newRevokedAt = exhausted ? Instant.now() : revokedAt;
 
     return new UserToken(
         id,
@@ -166,7 +168,7 @@ public class UserToken {
         expiresAt,
         createdAt,
         usedAt,
-        revokedAt);
+        newRevokedAt);
   }
 
   /**

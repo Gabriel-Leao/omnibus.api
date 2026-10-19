@@ -1,44 +1,48 @@
 package br.com.leao.gabriel.omnibus.identity.application.service;
 
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.BIRTH_DATE;
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.CUSTOMER_EMAIL;
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.CUSTOMER_ID;
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.CUSTOMER_NAME;
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.PASSWORD_HASH;
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.PHOTO_URL;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import br.com.leao.gabriel.omnibus.identity.domain.model.Customer;
-import br.com.leao.gabriel.omnibus.identity.domain.model.OtpType;
+import br.com.leao.gabriel.omnibus.identity.domain.model.TokenType;
+import br.com.leao.gabriel.omnibus.identity.domain.model.UserStatus;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.CustomerRepositoryPort;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.PasswordEncoderPort;
 import br.com.leao.gabriel.omnibus.identity.event.DuplicateRegistrationAttemptedEvent;
 import br.com.leao.gabriel.omnibus.identity.event.OtpIssuedEvent;
+import java.time.Instant;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.annotation.Transactional;
 
 @ExtendWith(MockitoExtension.class)
 class RegisterCustomerServiceTest {
 
-  private static final String NAME = "Gabriel Leão";
-  private static final String EMAIL = "gabriel@example.com";
-  private static final String RAW_PASSWORD = "password123";
-  private static final String PASSWORD_HASH = "hashed-password";
-  private static final String CUSTOMER_ID = "customer-id";
-  private static final String GENERATED_CODE = "482913";
-  private static final LocalDate BIRTH_DATE = LocalDate.of(2003, 8, 20);
-  private static final String PHOTO_URL = "https://example.com/photo.jpg";
+  private static final String RAW_PASSWORD = "Password@123";
+  private static final String ACTIVATION_CODE = "482913";
 
   @Mock private CustomerRepositoryPort customerRepository;
   @Mock private PasswordEncoderPort passwordEncoder;
   @Mock private ApplicationEventPublisher eventPublisher;
-  @Mock private VerificationOtpIssuer verificationOtpIssuer;
-  @Mock private Customer savedCustomer;
+  @Mock private VerificationTokenIssuer verificationTokenIssuer;
 
   private RegisterCustomerService service;
 
@@ -46,46 +50,117 @@ class RegisterCustomerServiceTest {
   void setUp() {
     service =
         new RegisterCustomerService(
-            customerRepository, passwordEncoder, eventPublisher, verificationOtpIssuer);
+            customerRepository, passwordEncoder, eventPublisher, verificationTokenIssuer);
   }
 
   @Test
-  @DisplayName("Should register a new customer and publish an OtpIssuedEvent")
-  void shouldRegisterNewCustomer() {
-    when(customerRepository.existsByEmail(EMAIL)).thenReturn(false);
-    when(passwordEncoder.encode(RAW_PASSWORD)).thenReturn(PASSWORD_HASH);
-    when(customerRepository.save(any(Customer.class))).thenReturn(savedCustomer);
-    when(savedCustomer.getId()).thenReturn(CUSTOMER_ID);
-    when(savedCustomer.getEmail()).thenReturn(EMAIL);
-    when(savedCustomer.getName()).thenReturn(NAME);
-    when(verificationOtpIssuer.issue(CUSTOMER_ID, OtpType.ACCOUNT_ACTIVATION))
-        .thenReturn(GENERATED_CODE);
+  @DisplayName("Should save a new customer pending activation with the encoded password")
+  void shouldSaveNewCustomerPendingActivation() {
+    // given
+    givenNewEmail();
 
-    service.execute(NAME, EMAIL, RAW_PASSWORD, BIRTH_DATE, PHOTO_URL);
+    // when
+    service.execute(CUSTOMER_NAME, CUSTOMER_EMAIL, RAW_PASSWORD, BIRTH_DATE, PHOTO_URL);
 
-    verify(customerRepository).save(any(Customer.class));
-    verify(passwordEncoder).encode(RAW_PASSWORD);
-    verify(verificationOtpIssuer).issue(CUSTOMER_ID, OtpType.ACCOUNT_ACTIVATION);
+    // then
+    ArgumentCaptor<Customer> saved = ArgumentCaptor.forClass(Customer.class);
+    verify(customerRepository).save(saved.capture());
+    Customer customer = saved.getValue();
+    assertThat(customer.getStatus()).isEqualTo(UserStatus.PENDING_ACTIVATION);
+    assertThat(customer.getName()).isEqualTo(CUSTOMER_NAME);
+    assertThat(customer.getEmail()).isEqualTo(CUSTOMER_EMAIL);
+    assertThat(customer.getBirthDate()).isEqualTo(BIRTH_DATE);
+    assertThat(customer.getPhotoUrl()).isEqualTo(PHOTO_URL);
+    assertThat(customer.getPasswordHash()).isEqualTo(PASSWORD_HASH);
+    assertThat(customer.getPasswordHash()).isNotEqualTo(RAW_PASSWORD);
+  }
+
+  @Test
+  @DisplayName("Should issue an activation code for the saved customer and publish it by event")
+  void shouldIssueActivationCodeAndPublishOtpEvent() {
+    // given
+    givenNewEmail();
+
+    // when
+    service.execute(CUSTOMER_NAME, CUSTOMER_EMAIL, RAW_PASSWORD, BIRTH_DATE, PHOTO_URL);
+
+    // then
+    verify(verificationTokenIssuer).issue(CUSTOMER_ID, TokenType.ACCOUNT_ACTIVATION);
     verify(eventPublisher)
         .publishEvent(
             new OtpIssuedEvent(
-                EMAIL,
-                NAME,
-                GENERATED_CODE,
-                OtpType.ACCOUNT_ACTIVATION.getEmailSubject(),
-                OtpType.ACCOUNT_ACTIVATION.getEmailTag()));
+                CUSTOMER_EMAIL,
+                CUSTOMER_NAME,
+                ACTIVATION_CODE,
+                TokenType.ACCOUNT_ACTIVATION.getEmailSubject(),
+                TokenType.ACCOUNT_ACTIVATION.getEmailTag()));
   }
 
   @Test
-  @DisplayName("Should publish a duplicate-registration event without creating a customer")
-  void shouldHandleDuplicateEmail() {
-    when(customerRepository.existsByEmail(EMAIL)).thenReturn(true);
+  @DisplayName("Should only notify the account holder when the email is already registered")
+  void shouldNotifyHolderWhenEmailIsAlreadyRegistered() {
+    // given
+    when(customerRepository.existsByEmail(CUSTOMER_EMAIL)).thenReturn(true);
 
-    service.execute(NAME, EMAIL, RAW_PASSWORD, BIRTH_DATE, PHOTO_URL);
+    // when
+    service.execute(CUSTOMER_NAME, CUSTOMER_EMAIL, RAW_PASSWORD, BIRTH_DATE, PHOTO_URL);
 
-    verify(eventPublisher).publishEvent(new DuplicateRegistrationAttemptedEvent(EMAIL));
-    verify(customerRepository, never()).save(any(Customer.class));
-    verify(passwordEncoder, never()).encode(anyString());
-    verifyNoInteractions(verificationOtpIssuer);
+    // then
+    verify(eventPublisher).publishEvent(new DuplicateRegistrationAttemptedEvent(CUSTOMER_EMAIL));
+    verify(customerRepository, never()).save(any());
+    verifyNoInteractions(passwordEncoder, verificationTokenIssuer);
+  }
+
+  @Test
+  @DisplayName("Should not persist nor notify when the customer data is invalid")
+  void shouldNotPersistCustomerWithFutureBirthDate() {
+    // given
+    LocalDate tomorrow = LocalDate.now().plusDays(1);
+    when(customerRepository.existsByEmail(CUSTOMER_EMAIL)).thenReturn(false);
+    when(passwordEncoder.encode(RAW_PASSWORD)).thenReturn(PASSWORD_HASH);
+
+    // when / then
+    assertThatThrownBy(
+            () -> service.execute(CUSTOMER_NAME, CUSTOMER_EMAIL, RAW_PASSWORD, tomorrow, null))
+        .isInstanceOf(IllegalArgumentException.class);
+    verify(customerRepository, never()).save(any());
+    verifyNoInteractions(verificationTokenIssuer, eventPublisher);
+  }
+
+  @Test
+  @DisplayName(
+      "Should run in a single transaction so that no email is sent for a rolled back signup")
+  void shouldRunInATransaction() throws NoSuchMethodException {
+    // when
+    var method =
+        RegisterCustomerService.class.getMethod(
+            "execute", String.class, String.class, String.class, LocalDate.class, String.class);
+
+    // then
+    assertThat(method.getAnnotation(Transactional.class)).isNotNull();
+  }
+
+  private void givenNewEmail() {
+    when(customerRepository.existsByEmail(CUSTOMER_EMAIL)).thenReturn(false);
+    when(passwordEncoder.encode(RAW_PASSWORD)).thenReturn(PASSWORD_HASH);
+    when(customerRepository.save(any(Customer.class)))
+        .thenAnswer(invocation -> persisted(invocation.getArgument(0)));
+    when(verificationTokenIssuer.issue(CUSTOMER_ID, TokenType.ACCOUNT_ACTIVATION))
+        .thenReturn(ACTIVATION_CODE);
+  }
+
+  private static Customer persisted(Customer customer) {
+    Instant now = Instant.now();
+    return Customer.reconstruct(
+        CUSTOMER_ID,
+        customer.getName(),
+        customer.getEmail(),
+        customer.getPasswordHash(),
+        customer.getStatus(),
+        now,
+        now,
+        null,
+        customer.getBirthDate(),
+        customer.getPhotoUrl());
   }
 }

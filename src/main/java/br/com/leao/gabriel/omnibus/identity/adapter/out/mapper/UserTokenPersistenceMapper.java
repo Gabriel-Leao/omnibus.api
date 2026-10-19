@@ -19,7 +19,7 @@ public interface UserTokenPersistenceMapper {
         .id(token.getId())
         .userId(UUID.fromString(token.getUserId()))
         .tokenHash(token.getCodeHash())
-        .otpType(token.getType())
+        .tokenType(token.getType())
         .targetEmail(token.getTargetEmail())
         .attempts(token.getAttempts())
         .tokenStatus(token.getTokenStatus())
@@ -38,7 +38,7 @@ public interface UserTokenPersistenceMapper {
         entity.getId(),
         entity.getUserId().toString(),
         entity.getTokenHash(),
-        entity.getOtpType(),
+        entity.getTokenType(),
         entity.getTargetEmail(),
         entity.getAttempts(),
         entity.getTokenStatus(),

@@ -1,6 +1,6 @@
 package br.com.leao.gabriel.omnibus.identity.adapter.out;
 
-import br.com.leao.gabriel.omnibus.identity.domain.model.OtpType;
+import br.com.leao.gabriel.omnibus.identity.domain.model.TokenType;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.OtpIssuanceRateLimiterPort;
 import java.time.Duration;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -32,7 +32,7 @@ public class RedisOtpIssuanceRateLimiterAdapter implements OtpIssuanceRateLimite
    * @return the updated issuance count
    */
   @Override
-  public long incrementAndGet(String userId, OtpType type) {
+  public long incrementAndGet(String userId, TokenType type) {
     String key = "otp-rate-limit:%s:%s".formatted(userId, type.name());
     Long count = redisTemplate.opsForValue().increment(key);
     if (count != null && count == 1L) {

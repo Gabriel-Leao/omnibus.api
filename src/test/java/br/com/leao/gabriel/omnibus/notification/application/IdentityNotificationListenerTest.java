@@ -7,24 +7,24 @@ import br.com.leao.gabriel.omnibus.identity.event.CustomerRegisteredEvent;
 import br.com.leao.gabriel.omnibus.identity.event.DuplicateRegistrationAttemptedEvent;
 import br.com.leao.gabriel.omnibus.identity.event.OtpIssuedEvent;
 import br.com.leao.gabriel.omnibus.identity.event.PasswordResetCompletedEvent;
+import br.com.leao.gabriel.omnibus.identity.event.StaffRegisterEvent;
+import br.com.leao.gabriel.omnibus.identity.event.StaffVerificationEmailEvent;
 import br.com.leao.gabriel.omnibus.notification.adapter.out.EmailNotifier;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
-/**
- * Unit tests for {@link IdentityNotificationListener}.
- *
- * <p>These tests only construct plain {@code identity.event} records and verify the resulting
- * {@link EmailNotifier} call — exactly what the class itself is limited to. No identity domain
- * model, port, or persistence type is used anywhere here, which is itself evidence that the
- * listener holds to its documented boundary.
- */
 @ExtendWith(MockitoExtension.class)
 class IdentityNotificationListenerTest {
+
+  private static final String EMAIL = "gabriel@example.com";
+  private static final String NAME = "Gabriel Leão";
+  private static final String FRONTEND_URL = "https://omnibus.example.com";
 
   @Mock private EmailNotifier emailNotifier;
 
@@ -33,68 +33,118 @@ class IdentityNotificationListenerTest {
   @BeforeEach
   void setUp() {
     listener = new IdentityNotificationListener(emailNotifier);
+    ReflectionTestUtils.setField(listener, "frontendUrl", FRONTEND_URL);
   }
 
   @Test
-  void shouldSendOtpEmailWithSubjectTagNameAndCode() {
-    var event =
-        new OtpIssuedEvent(
-            "gabriel@example.com", "Gabriel Leão", "482913", "Ative sua conta", "Ative sua conta");
+  @DisplayName("Should email the one-time code using the subject and tag chosen by identity")
+  void shouldSendOtpEmail() {
+    // given
+    var event = new OtpIssuedEvent(EMAIL, NAME, "482913", "Ative sua conta", "Ative sua conta");
 
+    // when
     listener.on(event);
 
+    // then
     verify(emailNotifier)
         .send(
-            eq("gabriel@example.com"),
+            eq(EMAIL),
             eq("Ative sua conta"),
             eq("identity/otp"),
             eq(
                 Map.of(
                     "subject", "Ative sua conta",
                     "tag", "Ative sua conta",
-                    "name", "Gabriel Leão",
+                    "name", NAME,
                     "code", "482913")));
   }
 
   @Test
-  void shouldSendWelcomeEmailOnCustomerRegistered() {
-    var event = new CustomerRegisteredEvent("gabriel@example.com", "Gabriel Leão");
+  @DisplayName("Should welcome a customer once the account is activated")
+  void shouldWelcomeCustomer() {
+    // when
+    listener.on(new CustomerRegisteredEvent(EMAIL, NAME));
 
-    listener.on(event);
-
+    // then
     verify(emailNotifier)
         .send(
-            eq("gabriel@example.com"),
+            eq(EMAIL),
             eq("Bem-vindo(a) à Omnibus!"),
             eq("identity/registration-confirmation"),
-            eq(Map.of("subject", "Bem-vindo(a) à Omnibus!", "name", "Gabriel Leão")));
+            eq(Map.of("subject", "Bem-vindo(a) à Omnibus!", "name", NAME)));
   }
 
   @Test
-  void shouldSendDuplicateRegistrationNotice() {
-    var event = new DuplicateRegistrationAttemptedEvent("gabriel@example.com");
+  @DisplayName("Should warn the holder of an existing account about a duplicate signup")
+  void shouldWarnAboutDuplicateRegistration() {
+    // when
+    listener.on(new DuplicateRegistrationAttemptedEvent(EMAIL));
 
-    listener.on(event);
-
+    // then
     verify(emailNotifier)
         .send(
-            eq("gabriel@example.com"),
+            eq(EMAIL),
             eq("Tentativa de cadastro na Omnibus"),
             eq("identity/duplicate-registration"),
             eq(Map.of("subject", "Tentativa de cadastro na Omnibus")));
   }
 
   @Test
-  void shouldSendPasswordResetCompletedNotice() {
-    var event = new PasswordResetCompletedEvent("gabriel@example.com");
+  @DisplayName("Should confirm a password change so the holder can spot a reset they did not do")
+  void shouldConfirmPasswordReset() {
+    // when
+    listener.on(new PasswordResetCompletedEvent(EMAIL));
 
-    listener.on(event);
-
+    // then
     verify(emailNotifier)
         .send(
-            eq("gabriel@example.com"),
+            eq(EMAIL),
             eq("Sua senha foi alterada com sucesso!"),
             eq("identity/password-reset"),
             eq(Map.of("subject", "Sua senha foi alterada com sucesso!")));
+  }
+
+  @Test
+  @DisplayName("Should welcome a staff member with the staff template")
+  void shouldWelcomeStaff() {
+    // when
+    listener.on(new StaffRegisterEvent(EMAIL, NAME));
+
+    // then
+    verify(emailNotifier)
+        .send(
+            eq(EMAIL),
+            eq("Bem-vindo(a) à equipe Omnibus!"),
+            eq("identity/staff-registration-confirmation"),
+            eq(Map.of("subject", "Bem-vindo(a) à equipe Omnibus!", "name", NAME)));
+  }
+
+  @Test
+  @DisplayName("Should build the activation link from the frontend URL and the plain token")
+  void shouldBuildStaffActivationLink() {
+    // given
+    var event =
+        new StaffVerificationEmailEvent(
+            EMAIL, NAME, "plain-token", "Ative sua conta", "Ative sua conta");
+
+    // when
+    listener.on(event);
+
+    // then
+    verify(emailNotifier)
+        .send(
+            eq(EMAIL),
+            eq("Ative sua conta"),
+            eq("identity/staff-verification"),
+            eq(
+                Map.of(
+                    "subject",
+                    "Ative sua conta",
+                    "tag",
+                    "Ative sua conta",
+                    "name",
+                    NAME,
+                    "url",
+                    FRONTEND_URL + "/admin/staff/activate?token=plain-token")));
   }
 }

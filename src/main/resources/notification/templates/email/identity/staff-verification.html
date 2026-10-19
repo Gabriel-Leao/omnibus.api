@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html
+    th:replace="~{email/staff-layout :: layout(title=${subject}, tag=${tag}, content=~{::content})}"
+    xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 12px;font-family:Arial,Helvetica,sans-serif;font-size:16px;
+            font-weight:700;color:#0B2A5B;">
+    Olá, <span th:text="${name}">nome</span>!
+  </p>
+  <p style="margin:0 0 24px;font-family:Arial,Helvetica,sans-serif;font-size:15px;
+            color:#26324A;line-height:1.6;">
+    Para ativar sua conta na equipe Omnibus, confirme seu cadastro clicando no botão abaixo.
+  </p>
+
+  <table cellpadding="0" cellspacing="0" role="presentation" style="margin:0 0 24px;">
+    <tr>
+      <td bgcolor="#FFD60A" style="border-radius:4px;">
+        <a style="display:inline-block;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;
+                  font-size:15px;font-weight:700;color:#0B2A5B;text-decoration:none;
+                  border-radius:4px;"
+           th:href="${url}">Confirmar cadastro</a>
+      </td>
+    </tr>
+  </table>
+
+  <p style="margin:0 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:12px;
+            color:#5F6E87;line-height:1.5;">
+    Se o botão não funcionar, copie e cole este link no navegador:
+  </p>
+  <p style="margin:0 0 24px;font-family:Arial,Helvetica,sans-serif;font-size:12px;
+            color:#0476F2;line-height:1.5;word-break:break-all;" th:text="${url}">url</p>
+
+  <p style="margin:0;padding-top:16px;border-top:1px solid #DDE4F0;
+            font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#5F6E87;line-height:1.5;">
+    Se este e-mail foi enviado por engano, é só ignorá-lo. Nenhuma ação será feita na sua conta.
+  </p>
+</th:block>
+</body>
+</html>

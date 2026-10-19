@@ -3,12 +3,12 @@ package br.com.leao.gabriel.omnibus.identity.adapter.in.web.controller;
 import br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.request.EmailRequest;
 import br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.request.ResetPasswordRequest;
 import br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.request.VerifyCodeRequest;
+import br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.response.CustomerRegistrationResponse;
 import br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.response.PasswordResetTokenResponse;
-import br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.response.RegistrationResponse;
 import br.com.leao.gabriel.omnibus.identity.application.usecase.ResetPasswordUseCase;
 import br.com.leao.gabriel.omnibus.identity.application.usecase.SendOtpUseCase;
 import br.com.leao.gabriel.omnibus.identity.application.usecase.VerifyPasswordResetUseCase;
-import br.com.leao.gabriel.omnibus.identity.domain.model.OtpType;
+import br.com.leao.gabriel.omnibus.identity.domain.model.TokenType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -50,10 +50,10 @@ public class PasswordResetController {
       summary = "Requests a password reset",
       description = "Sends an OTP to the email address.")
   @ApiResponse(responseCode = "202", description = "Password reset request accepted")
-  public ResponseEntity<RegistrationResponse> requestPasswordReset(
+  public ResponseEntity<CustomerRegistrationResponse> requestPasswordReset(
       @Valid @RequestBody EmailRequest request) {
-    sendOtpUseCase.execute(request.email(), OtpType.PASSWORD_RESET);
-    return ResponseEntity.status(HttpStatus.ACCEPTED).body(RegistrationResponse.standard());
+    sendOtpUseCase.execute(request.email(), TokenType.PASSWORD_RESET);
+    return ResponseEntity.status(HttpStatus.ACCEPTED).body(CustomerRegistrationResponse.standard());
   }
 
   /**

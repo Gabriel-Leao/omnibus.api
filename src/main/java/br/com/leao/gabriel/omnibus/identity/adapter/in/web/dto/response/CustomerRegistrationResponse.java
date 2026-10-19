@@ -8,7 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param message the generic confirmation message
  */
 @Schema(description = "Generic confirmation for a request that sends an email")
-public record RegistrationResponse(
+public record CustomerRegistrationResponse(
     @Schema(
             description = "Mensagem genérica, sem revelar a existência da conta",
             example = "If the provided email is valid, further instructions have been sent to it.")
@@ -19,8 +19,8 @@ public record RegistrationResponse(
    *
    * @return a successful registration response
    */
-  public static RegistrationResponse standard() {
-    return new RegistrationResponse(
+  public static CustomerRegistrationResponse standard() {
+    return new CustomerRegistrationResponse(
         "If the provided email is valid, further instructions have been sent to it.");
   }
 }

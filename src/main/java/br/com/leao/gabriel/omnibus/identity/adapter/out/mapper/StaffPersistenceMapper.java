@@ -49,4 +49,31 @@ public interface StaffPersistenceMapper {
         entity.getDepartment(),
         entity.getHiredAt());
   }
+
+  /**
+   * Copies the mutable state of a staff domain object onto an entity that has already been loaded
+   * from the persistence context.
+   *
+   * <p>Unlike {@link #toEntity(Staff)}, which builds a detached entity from scratch, this method
+   * changes the managed instance in place, so Hibernate issues a plain update. It deliberately
+   * leaves the identifier and the audit timestamps {@code createdAt} and {@code updatedAt}
+   * untouched, so that a copy built without them can never overwrite the stored values with {@code
+   * null}. {@code updatedAt} is refreshed by the entity's {@code @PreUpdate} callback.
+   *
+   * @param entity the managed entity to update
+   * @param staff  the domain object holding the new state
+   * @return the same entity instance, updated
+   */
+  default StaffJpaEntity updateEntity(StaffJpaEntity entity, Staff staff) {
+    entity.setName(staff.getName());
+    entity.setEmail(staff.getEmail());
+    entity.setPasswordHash(staff.getPasswordHash());
+    entity.setStatus(staff.getStatus());
+    entity.setDeletedAt(staff.getDeletedAt());
+    entity.setRole(staff.getRole());
+    entity.setDepartment(staff.getDepartment());
+    entity.setEmployeeCode(staff.getEmployeeCode());
+    entity.setHiredAt(staff.getHiredAt());
+    return entity;
+  }
 }

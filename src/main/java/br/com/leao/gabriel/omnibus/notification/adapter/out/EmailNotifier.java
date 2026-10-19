@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
  * Sends emails using SMTP via {@link JavaMailSender}.
  *
  * <p>This replaces the old {@code EmailSenderPort}/{@code SmtpEmailSenderAdapter} pair. That port
- * lived in {@code identity} and its methods took {@code Customer}/{@code OtpType} as parameters,
+ * lived in {@code identity} and its methods took {@code Customer}/{@code TokenType} as parameters,
  * which meant this class had to import identity's domain model just to implement it — the exact
  * coupling a separate {@code notification} module is meant to avoid. There's no port here any more
  * because nothing outside this module calls this class directly: {@code identity} only ever

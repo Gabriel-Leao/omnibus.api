@@ -8,7 +8,7 @@ import br.com.leao.gabriel.omnibus.identity.domain.model.AuthenticatedPrincipal;
  * <p>The domain only knows that a token can be issued — it has no knowledge of the concrete
  * token format (JWT, opaque, etc.) or the signing mechanism used.
  */
-public interface TokenIssuerPort {
+public interface JwtTokenIssuerPort {
 
   /**
    * Issues a signed access token representing the given authenticated principal.

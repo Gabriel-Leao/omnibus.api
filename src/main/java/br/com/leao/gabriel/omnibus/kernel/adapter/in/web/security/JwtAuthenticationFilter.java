@@ -18,9 +18,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Inbound adapter that intercepts every request and extracts a JWT from the {@code Authorization}
- * header. header (if present), validates it, and populates the {@link SecurityContextHolder} so
- * downstream authorisation checks (e.g. {@code @PreAuthorize}) have access to the caller's identity
- * and authorities.
+ * header (if present), validates it, and populates the {@link SecurityContextHolder} so downstream
+ * authorisation checks (e.g. {@code @PreAuthorize}) have access to the caller's identity and
+ * authorities.
  */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -37,7 +37,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   }
 
   /**
-   * Processes an HTTP request through the filter chain while managing its trace identifier.
+   * Authenticates the request from its bearer token, when one is present, and then continues the
+   * filter chain.
+   *
+   * <p>An invalid, expired or malformed token clears the security context instead of rejecting the
+   * request here. Whether an anonymous caller may reach the endpoint is decided later, by the
+   * authorisation rules.
+   *
+   * <p>A token that carries the {@code PASSWORD_RESET} authority must also declare the matching
+   * purpose claim; otherwise it is treated as invalid.
+   *
+   * @param request     the incoming HTTP request
+   * @param response    the HTTP response
+   * @param filterChain the remaining filter chain
+   * @throws ServletException if the remaining chain fails
+   * @throws IOException if an I/O error occurs while processing the request
    */
   @Override
   protected void doFilterInternal(

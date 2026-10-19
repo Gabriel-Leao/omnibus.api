@@ -6,7 +6,9 @@ package br.com.leao.gabriel.omnibus.kernel.adapter.domain.exception;
 public abstract class NotFoundException extends DomainException {
 
   /**
-   * Handles the NotFoundException operation.
+   * Creates the exception with the given message.
+   *
+   * @param message the detail message describing the error
    */
   protected NotFoundException(String message) {
     super(message);

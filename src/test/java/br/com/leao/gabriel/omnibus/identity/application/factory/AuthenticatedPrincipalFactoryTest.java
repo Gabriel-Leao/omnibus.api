@@ -1,71 +1,56 @@
 package br.com.leao.gabriel.omnibus.identity.application.factory;
 
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.CUSTOMER_EMAIL;
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.CUSTOMER_ID;
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.STAFF_EMAIL;
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.STAFF_ID;
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.activeCustomer;
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.activeStaff;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.when;
 
 import br.com.leao.gabriel.omnibus.identity.domain.model.AuthenticatedPrincipal;
-import br.com.leao.gabriel.omnibus.identity.domain.model.Customer;
-import br.com.leao.gabriel.omnibus.identity.domain.model.Staff;
 import br.com.leao.gabriel.omnibus.identity.domain.model.StaffRole;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
-@ExtendWith(MockitoExtension.class)
 class AuthenticatedPrincipalFactoryTest {
-
-  private static final String ID = "user-id";
-  private static final String EMAIL = "gabriel@teste.com";
 
   private final AuthenticatedPrincipalFactory factory = new AuthenticatedPrincipalFactory();
 
-  @Mock private Customer customer;
-
-  @Mock private Staff staff;
-
   @Test
-  @DisplayName("Should create customer principal with ROLE_CUSTOMER")
-  void shouldCreateCustomerPrincipal() {
-    when(customer.getId()).thenReturn(ID);
-    when(customer.getEmail()).thenReturn(EMAIL);
+  @DisplayName("Should give a customer the customer role and nothing else")
+  void shouldBuildCustomerPrincipal() {
+    // when
+    AuthenticatedPrincipal principal = factory.forCustomer(activeCustomer());
 
-    AuthenticatedPrincipal principal = factory.forCustomer(customer);
-
-    assertThat(principal.id()).isEqualTo(ID);
-    assertThat(principal.email()).isEqualTo(EMAIL);
+    // then
+    assertThat(principal.id()).isEqualTo(CUSTOMER_ID);
+    assertThat(principal.email()).isEqualTo(CUSTOMER_EMAIL);
     assertThat(principal.authorities()).containsExactly("ROLE_CUSTOMER");
   }
 
-  @Test
-  @DisplayName("Should create staff principal using the staff role")
-  void shouldCreateStaffPrincipal() {
-    when(staff.getId()).thenReturn(ID);
-    when(staff.getEmail()).thenReturn(EMAIL);
-    when(staff.getRole()).thenReturn(StaffRole.EDITOR);
+  @ParameterizedTest(name = "role {0}")
+  @DisplayName("Should give a staff member exactly the authority of their own role")
+  @EnumSource(StaffRole.class)
+  void shouldBuildStaffPrincipal(StaffRole role) {
+    // when
+    AuthenticatedPrincipal principal = factory.forStaff(activeStaff(role));
 
-    AuthenticatedPrincipal principal = factory.forStaff(staff);
-
-    assertThat(principal.id()).isEqualTo(ID);
-    assertThat(principal.email()).isEqualTo(EMAIL);
-    assertThat(principal.authorities()).containsExactly("ROLE_EDITOR");
+    // then
+    assertThat(principal.id()).isEqualTo(STAFF_ID);
+    assertThat(principal.email()).isEqualTo(STAFF_EMAIL);
+    assertThat(principal.authorities()).containsExactly("ROLE_" + role.name());
   }
 
   @Test
-  @DisplayName("Should map every staff role to the corresponding authority")
-  void shouldMapEveryStaffRoleToAuthority() {
-    when(staff.getId()).thenReturn(ID);
-    when(staff.getEmail()).thenReturn(EMAIL);
+  @DisplayName("Should never give a customer a staff authority")
+  void shouldNotGrantStaffAuthoritiesToCustomers() {
+    // when
+    AuthenticatedPrincipal principal = factory.forCustomer(activeCustomer());
 
-    for (StaffRole role : StaffRole.values()) {
-      when(staff.getRole()).thenReturn(role);
-
-      AuthenticatedPrincipal principal = factory.forStaff(staff);
-
-      assertThat(principal.id()).isEqualTo(ID);
-      assertThat(principal.email()).isEqualTo(EMAIL);
-      assertThat(principal.authorities()).containsExactly("ROLE_" + role.name());
-    }
+    // then
+    assertThat(principal.authorities()).doesNotContain("ROLE_ADMIN", "ROLE_MANAGER");
   }
 }

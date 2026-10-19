@@ -41,14 +41,14 @@ public abstract class UserJpaEntity {
   @Column(nullable = false, unique = true)
   private String email;
 
-  @Column(nullable = false, name = "password_hash")
+  @Column(name = "password_hash")
   private String passwordHash;
 
   @Column(nullable = false)
   @Enumerated(EnumType.STRING)
   private UserStatus status;
 
-  @Column(nullable = false, name = "created_at")
+  @Column(nullable = false, name = "created_at", updatable = false)
   private Instant createdAt;
 
   @Column(nullable = false, name = "updated_at")
@@ -57,12 +57,23 @@ public abstract class UserJpaEntity {
   @Column(nullable = true, name = "deleted_at")
   private Instant deletedAt;
 
+  /**
+   * Stamps both audit timestamps when the entity is first inserted.
+   *
+   * <p>Any values set beforehand are replaced, so {@code createdAt} always reflects the moment of
+   * insertion.
+   */
   @PrePersist
   private void prePersist() {
     createdAt = Instant.now();
     updatedAt = Instant.now();
   }
 
+  /**
+   * Refreshes {@code updatedAt} whenever the entity is updated.
+   *
+   * <p>{@code createdAt} is left untouched.
+   */
   @PreUpdate
   private void preUpdate() {
     updatedAt = Instant.now();

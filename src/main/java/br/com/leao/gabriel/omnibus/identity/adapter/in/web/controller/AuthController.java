@@ -5,12 +5,12 @@ import br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.request.RegisterC
 import br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.request.ResendActivationCodeRequest;
 import br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.request.VerifyCodeRequest;
 import br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.response.AccessTokenResponse;
-import br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.response.RegistrationResponse;
+import br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.response.CustomerRegistrationResponse;
 import br.com.leao.gabriel.omnibus.identity.application.usecase.ActivateAccountUseCase;
 import br.com.leao.gabriel.omnibus.identity.application.usecase.LoginUseCase;
 import br.com.leao.gabriel.omnibus.identity.application.usecase.RegisterCustomerUseCase;
 import br.com.leao.gabriel.omnibus.identity.application.usecase.SendOtpUseCase;
-import br.com.leao.gabriel.omnibus.identity.domain.model.OtpType;
+import br.com.leao.gabriel.omnibus.identity.domain.model.TokenType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -68,7 +68,7 @@ public class AuthController {
       summary = "Requests customer registration",
       description = "Sends an activation code to the provided email address.")
   @ApiResponse(responseCode = "202", description = "Registration request accepted")
-  public ResponseEntity<RegistrationResponse> register(
+  public ResponseEntity<CustomerRegistrationResponse> register(
       @Valid @RequestBody RegisterCustomerRequest requestData) {
     registerCustomerUseCase.execute(
         requestData.name(),
@@ -76,7 +76,7 @@ public class AuthController {
         requestData.password(),
         requestData.birthDate(),
         requestData.photoUrl());
-    return ResponseEntity.status(HttpStatus.ACCEPTED).body(RegistrationResponse.standard());
+    return ResponseEntity.status(HttpStatus.ACCEPTED).body(CustomerRegistrationResponse.standard());
   }
 
   /**
@@ -113,9 +113,9 @@ public class AuthController {
   @PostMapping("/resend-activation")
   @Operation(summary = "Resends the account activation code")
   @ApiResponse(responseCode = "202", description = "Resend request accepted")
-  public ResponseEntity<RegistrationResponse> resend(
+  public ResponseEntity<CustomerRegistrationResponse> resend(
       @Valid @RequestBody ResendActivationCodeRequest request) {
-    sendOtpUseCase.execute(request.email(), OtpType.ACCOUNT_ACTIVATION);
-    return ResponseEntity.status(HttpStatus.ACCEPTED).body(RegistrationResponse.standard());
+    sendOtpUseCase.execute(request.email(), TokenType.ACCOUNT_ACTIVATION);
+    return ResponseEntity.status(HttpStatus.ACCEPTED).body(CustomerRegistrationResponse.standard());
   }
 }

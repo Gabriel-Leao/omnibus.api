@@ -6,7 +6,9 @@ package br.com.leao.gabriel.omnibus.kernel.adapter.domain.exception;
 public abstract class DomainException extends RuntimeException {
 
   /**
-   * Handles the DomainException operation.
+   * Creates a domain exception with the given message.
+   *
+   * @param message the detail message describing the error
    */
   protected DomainException(String message) {
     super(message);

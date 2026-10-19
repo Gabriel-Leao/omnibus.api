@@ -21,7 +21,22 @@ public abstract class UserAccount {
   private final Instant deletedAt;
 
   /**
-   * Handles the UserAccount operation.
+   * Initialises the state shared by every kind of account.
+   *
+   * <p>The name, email address, status and account type are mandatory. The deletion timestamp must
+   * be present if, and only if, the status is {@link UserStatus#PENDING_DELETION}.
+   *
+   * @param id           the account identifier, or {@code null} before the account is persisted
+   * @param name         the account holder's name
+   * @param email        the account's email address
+   * @param passwordHash the encoded password, or {@code null} while none has been set
+   * @param status       the lifecycle status of the account
+   * @param accountType  the kind of account
+   * @param createdAt    when the account was created, or {@code null} before it is persisted
+   * @param updatedAt    when the account was last updated, or {@code null} before it is persisted
+   * @param deletedAt    when deletion was requested, or {@code null} if it was not
+   * @throws NullPointerException if the name, email, status or account type is {@code null}
+   * @throws IllegalStateException if the deletion timestamp is inconsistent with the status
    */
   protected UserAccount(
       String id,
@@ -36,7 +51,7 @@ public abstract class UserAccount {
     this.id = id;
     this.name = Objects.requireNonNull(name, "Name must not be null");
     this.email = Objects.requireNonNull(email, "Email must not be null");
-    this.passwordHash = Objects.requireNonNull(passwordHash, "Password hash must not be null");
+    this.passwordHash = passwordHash;
     this.status = Objects.requireNonNull(status, "Status must not be null");
     this.accountType = Objects.requireNonNull(accountType, "Account type must not be null");
     this.createdAt = createdAt;

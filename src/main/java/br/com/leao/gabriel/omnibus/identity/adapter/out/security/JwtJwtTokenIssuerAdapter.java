@@ -1,8 +1,8 @@
 package br.com.leao.gabriel.omnibus.identity.adapter.out.security;
 
 import br.com.leao.gabriel.omnibus.identity.domain.model.AuthenticatedPrincipal;
-import br.com.leao.gabriel.omnibus.identity.domain.model.OtpType;
-import br.com.leao.gabriel.omnibus.identity.domain.port.out.TokenIssuerPort;
+import br.com.leao.gabriel.omnibus.identity.domain.model.TokenType;
+import br.com.leao.gabriel.omnibus.identity.domain.port.out.JwtTokenIssuerPort;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
  * Issues signed JWT access tokens using HMAC-SHA256.
  */
 @Component
-public class JwtTokenIssuerAdapter implements TokenIssuerPort {
+public class JwtJwtTokenIssuerAdapter implements JwtTokenIssuerPort {
 
   private final SecretKey signingKey;
   private final long accessExpirationMinutes;
@@ -31,7 +31,7 @@ public class JwtTokenIssuerAdapter implements TokenIssuerPort {
    * @param accessExpirationMinutes        the access token lifetime in minutes
    * @param passwordResetExpirationMinutes the password reset token lifetime in minutes
    */
-  public JwtTokenIssuerAdapter(
+  public JwtJwtTokenIssuerAdapter(
       @Value("${jwt.secret}") String secret,
       @Value("${jwt.access-token-expiration-minutes}") long accessExpirationMinutes,
       @Value("${jwt.password-reset-expiration-minutes}") long passwordResetExpirationMinutes) {
@@ -71,7 +71,7 @@ public class JwtTokenIssuerAdapter implements TokenIssuerPort {
     Instant now = Instant.now();
     return Jwts.builder()
         .subject(userId)
-        .claim("purpose", OtpType.PASSWORD_RESET)
+        .claim("purpose", TokenType.PASSWORD_RESET)
         .claim("authorities", List.of("PASSWORD_RESET"))
         .issuedAt(Date.from(now))
         .expiration(Date.from(now.plus(passwordResetExpirationMinutes, ChronoUnit.MINUTES)))

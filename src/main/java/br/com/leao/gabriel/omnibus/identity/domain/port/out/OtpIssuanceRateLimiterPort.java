@@ -1,6 +1,6 @@
 package br.com.leao.gabriel.omnibus.identity.domain.port.out;
 
-import br.com.leao.gabriel.omnibus.identity.domain.model.OtpType;
+import br.com.leao.gabriel.omnibus.identity.domain.model.TokenType;
 
 /**
  * Output port for tracking how many verification codes have been issued to a user within a rolling
@@ -15,5 +15,5 @@ public interface OtpIssuanceRateLimiterPort {
    * @param type   the type of token being issued
    * @return the count after this increment
    */
-  long incrementAndGet(String userId, OtpType type);
+  long incrementAndGet(String userId, TokenType type);
 }

@@ -80,7 +80,9 @@ public final class UserPrincipal implements UserDetails {
   /**
    * Indicates whether the account is not locked.
    *
-   * @return {@code true} because account locking is not modelled here
+   * <p>An account counts as locked when it has been suspended or banned.
+   *
+   * @return {@code false} when the account is suspended or banned, otherwise {@code true}
    */
   @Override
   public boolean isAccountNonLocked() {
@@ -90,7 +92,10 @@ public final class UserPrincipal implements UserDetails {
   /**
    * Indicates whether the account is enabled.
    *
-   * @return {@code true} because enabled state is handled by the domain authentication flow
+   * <p>Only active accounts are enabled. An account that is still pending activation, pending
+   * deletion, suspended or banned is not.
+   *
+   * @return {@code true} when the account status is active
    */
   @Override
   public boolean isEnabled() {

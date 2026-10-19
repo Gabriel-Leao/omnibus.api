@@ -6,7 +6,9 @@ package br.com.leao.gabriel.omnibus.kernel.adapter.domain.exception;
 public abstract class ForbiddenException extends DomainException {
 
   /**
-   * Handles the ForbiddenException operation.
+   * Creates the exception with the given message.
+   *
+   * @param message the detail message describing the error
    */
   protected ForbiddenException(String message) {
     super(message);

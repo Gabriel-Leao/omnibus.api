@@ -39,10 +39,10 @@ public class SecurityConfig {
   public RoleHierarchy roleHierarchy() {
     return RoleHierarchyImpl.withDefaultRolePrefix()
         .role("ADMIN")
-        .implies("EDITOR")
-        .role("EDITOR")
         .implies("MANAGER")
         .role("MANAGER")
+        .implies("EDITOR")
+        .role("EDITOR")
         .implies("VIEWER")
         .build();
   }
@@ -65,11 +65,10 @@ public class SecurityConfig {
    * @param http                    the HTTP security configuration
    * @param jwtAuthenticationFilter the filter responsible for JWT authentication
    * @return the configured security filter chain
-   * @throws Exception if the security configuration cannot be built
    */
   @Bean
   public SecurityFilterChain securityFilterChain(
-      HttpSecurity http, JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
+      HttpSecurity http, JwtAuthenticationFilter jwtAuthenticationFilter) {
     http.csrf(AbstractHttpConfigurer::disable)
         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
         .sessionManagement(

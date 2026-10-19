@@ -9,7 +9,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 /**
  * Enables asynchronous method execution and provides the thread pool used for it.
  *
- * <p>This exists primarily so that email delivery (see {@code SmtpEmailSenderAdapter})
+ * <p>This exists primarily so that email delivery (see {@code EmailNotifier})
  * never runs on the HTTP request thread. Several endpoints are deliberately designed to return the
  * same response regardless of whether an email is registered, to avoid leaking account existence
  * (e.g. {@code POST /password-reset}, {@code POST /auth/resend-activation}). If the email were sent
@@ -22,6 +22,17 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 @EnableAsync
 public class AsyncConfig implements AsyncConfigurer {
 
+  /**
+   * Builds the executor that runs {@code @Async} methods.
+   *
+   * <p>Two core threads are kept alive. Further tasks wait in a queue of up to 100 entries, and the
+   * pool only grows towards its maximum of ten threads once that queue is full. When both the pool
+   * and the queue are exhausted, the executor's default policy rejects the task with an exception.
+   * Threads are named with the {@code notification-} prefix so that they are easy to recognise in
+   * logs and thread dumps.
+   *
+   * @return the initialised executor
+   */
   @Override
   public Executor getAsyncExecutor() {
     ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();

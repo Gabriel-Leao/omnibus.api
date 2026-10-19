@@ -2,9 +2,10 @@ package br.com.leao.gabriel.omnibus.kernel.adapter.in.web.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import br.com.leao.gabriel.omnibus.identity.adapter.out.security.JwtTokenIssuerAdapter;
+import br.com.leao.gabriel.omnibus.identity.adapter.out.security.JwtJwtTokenIssuerAdapter;
 import br.com.leao.gabriel.omnibus.identity.domain.model.AuthenticatedPrincipal;
 import br.com.leao.gabriel.omnibus.kernel.adapter.out.security.JwtTokenParser;
+import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
@@ -13,18 +14,24 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.crypto.SecretKey;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 class JwtAuthenticationFilterTest {
 
   private static final String SECRET = "test-secret-that-is-long-enough-for-hs256-signing-key";
+  private static final String OTHER_SECRET = "another-secret-that-is-long-enough-for-hs256-signing";
+  private static final AuthenticatedPrincipal CUSTOMER =
+      new AuthenticatedPrincipal("user-id", "user@example.com", Set.of("ROLE_CUSTOMER"));
 
-  private final JwtTokenIssuerAdapter issuer = new JwtTokenIssuerAdapter(SECRET, 30, 15);
+  private final JwtJwtTokenIssuerAdapter issuer = new JwtJwtTokenIssuerAdapter(SECRET, 30, 15);
   private final JwtAuthenticationFilter filter =
       new JwtAuthenticationFilter(new JwtTokenParser(SECRET));
 
@@ -34,78 +41,141 @@ class JwtAuthenticationFilterTest {
   }
 
   @Test
-  void shouldAuthenticateRequestWithValidBearerToken() throws Exception {
-    var request = new MockHttpServletRequest();
-    request.addHeader(
-        "Authorization",
-        "Bearer "
-            + issuer.issueAccessToken(
-                new AuthenticatedPrincipal(
-                    "user-id", "user@example.com", Set.of("ROLE_CUSTOMER"))));
+  @DisplayName("Should authenticate the caller with the subject and authorities of a valid token")
+  void shouldAuthenticateValidBearerToken() throws Exception {
+    // when
+    AtomicInteger chainCalls = run("Bearer " + issuer.issueAccessToken(CUSTOMER));
 
-    filter.doFilter(
-        request, new MockHttpServletResponse(), (ignoredRequest, ignoredResponse) -> {});
-
-    var authentication = SecurityContextHolder.getContext().getAuthentication();
+    // then
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     assertThat(authentication.getName()).isEqualTo("user-id");
     assertThat(authentication.getAuthorities())
         .extracting("authority")
         .containsExactly("ROLE_CUSTOMER");
+    assertThat(chainCalls.get()).isEqualTo(1);
   }
 
   @Test
-  void shouldLeaveContextEmptyWithoutBearerToken() throws Exception {
-    filter.doFilter(
-        new MockHttpServletRequest(), new MockHttpServletResponse(), (request, response) -> {});
+  @DisplayName("Should leave the caller anonymous when there is no Authorization header")
+  void shouldStayAnonymousWithoutHeader() throws Exception {
+    // when
+    AtomicInteger chainCalls = run(null);
 
+    // then
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    assertThat(chainCalls.get()).isEqualTo(1);
+  }
+
+  @Test
+  @DisplayName("Should ignore credentials that are not a bearer token")
+  void shouldIgnoreNonBearerScheme() throws Exception {
+    // when
+    run("Basic dXNlcjpwYXNz");
+
+    // then
     assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
   }
 
-  /**
-   * Covers the branch touched when {@code extractPurpose} was changed to return a plain
-   * {@code String} instead of identity's {@code OtpType}: a token correctly carrying the
-   * PASSWORD_RESET authority and a matching purpose claim must still authenticate.
-   */
   @Test
+  @DisplayName("Should stay anonymous and keep the chain going for a malformed token")
+  void shouldStayAnonymousForMalformedToken() throws Exception {
+    // when
+    AtomicInteger chainCalls = run("Bearer not.a.jwt");
+
+    // then
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    assertThat(chainCalls.get()).isEqualTo(1);
+  }
+
+  @Test
+  @DisplayName("Should stay anonymous for an expired token")
+  void shouldStayAnonymousForExpiredToken() throws Exception {
+    // given
+    String expired = new JwtJwtTokenIssuerAdapter(SECRET, -1, -1).issueAccessToken(CUSTOMER);
+
+    // when
+    run("Bearer " + expired);
+
+    // then
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+  }
+
+  @Test
+  @DisplayName("Should stay anonymous for a token signed with another secret")
+  void shouldStayAnonymousForForgedToken() throws Exception {
+    // given
+    String forged = new JwtJwtTokenIssuerAdapter(OTHER_SECRET, 30, 15).issueAccessToken(CUSTOMER);
+
+    // when
+    run("Bearer " + forged);
+
+    // then
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+  }
+
+  @Test
+  @DisplayName("Should authenticate a valid password reset token with only the reset authority")
   void shouldAuthenticateValidPasswordResetToken() throws Exception {
-    var request = new MockHttpServletRequest();
-    request.addHeader("Authorization", "Bearer " + issuer.issuePasswordResetToken("user-id"));
+    // when
+    run("Bearer " + issuer.issuePasswordResetToken("user-id"));
 
-    filter.doFilter(
-        request, new MockHttpServletResponse(), (ignoredRequest, ignoredResponse) -> {});
-
-    var authentication = SecurityContextHolder.getContext().getAuthentication();
+    // then
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     assertThat(authentication).isNotNull();
     assertThat(authentication.getAuthorities())
         .extracting("authority")
         .containsExactly("PASSWORD_RESET");
   }
 
-  /**
-   * A token declaring the PASSWORD_RESET authority but a different (or absent) purpose claim
-   * must be rejected. This is the safety check the purpose comparison exists for, now expressed
-   * with plain strings instead of {@code OtpType}.
-   */
   @Test
-  void shouldRejectPasswordResetAuthorityWithMismatchedPurpose() throws Exception {
-    SecretKey signingKey = Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
+  @DisplayName("Should reject a token that claims the reset authority with another purpose")
+  void shouldRejectResetAuthorityWithMismatchedPurpose() throws Exception {
+    // given
+    String tampered = signedToken("SOMETHING_ELSE", List.of("PASSWORD_RESET"));
+
+    // when
+    run("Bearer " + tampered);
+
+    // then
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+  }
+
+  @Test
+  @DisplayName("Should reject a token that claims the reset authority without any purpose")
+  void shouldRejectResetAuthorityWithoutPurpose() throws Exception {
+    // given
+    String tampered = signedToken(null, List.of("PASSWORD_RESET"));
+
+    // when
+    run("Bearer " + tampered);
+
+    // then
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+  }
+
+  private AtomicInteger run(String authorizationHeader) throws Exception {
+    MockHttpServletRequest request = new MockHttpServletRequest();
+    if (authorizationHeader != null) {
+      request.addHeader("Authorization", authorizationHeader);
+    }
+    AtomicInteger chainCalls = new AtomicInteger();
+    filter.doFilter(
+        request, new MockHttpServletResponse(), (req, res) -> chainCalls.incrementAndGet());
+    return chainCalls;
+  }
+
+  private String signedToken(String purpose, List<String> authorities) {
+    SecretKey key = Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
     Instant now = Instant.now();
-    String tamperedToken =
+    JwtBuilder builder =
         Jwts.builder()
             .subject("user-id")
-            .claim("purpose", "SOMETHING_ELSE")
-            .claim("authorities", List.of("PASSWORD_RESET"))
+            .claim("authorities", authorities)
             .issuedAt(Date.from(now))
-            .expiration(Date.from(now.plus(15, ChronoUnit.MINUTES)))
-            .signWith(signingKey)
-            .compact();
-
-    var request = new MockHttpServletRequest();
-    request.addHeader("Authorization", "Bearer " + tamperedToken);
-
-    filter.doFilter(
-        request, new MockHttpServletResponse(), (ignoredRequest, ignoredResponse) -> {});
-
-    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+            .expiration(Date.from(now.plus(15, ChronoUnit.MINUTES)));
+    if (purpose != null) {
+      builder.claim("purpose", purpose);
+    }
+    return builder.signWith(key).compact();
   }
 }

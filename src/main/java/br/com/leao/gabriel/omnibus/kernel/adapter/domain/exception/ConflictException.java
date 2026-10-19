@@ -6,7 +6,9 @@ package br.com.leao.gabriel.omnibus.kernel.adapter.domain.exception;
 public abstract class ConflictException extends DomainException {
 
   /**
-   * Handles the ConflictException operation.
+   * Creates the exception with the given message.
+   *
+   * @param message the detail message describing the error
    */
   protected ConflictException(String message) {
     super(message);

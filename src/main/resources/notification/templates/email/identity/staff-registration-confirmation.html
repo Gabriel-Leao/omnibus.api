@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html
+    th:replace="~{email/staff-layout :: layout(title=${subject}, tag='Cadastro concluído', content=~{::content})}"
+    xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 12px;font-family:Arial,Helvetica,sans-serif;font-size:16px;
+            font-weight:700;color:#0B2A5B;">
+    Olá, <span th:text="${name}">nome</span>!
+  </p>
+  <p style="margin:0 0 20px;font-family:Arial,Helvetica,sans-serif;font-size:15px;
+            color:#26324A;line-height:1.6;">
+    Seu cadastro na equipe Omnibus foi concluído com sucesso. Sua conta está ativa e você já
+    pode acessar o sistema.
+  </p>
+  <p style="margin:0;padding-top:16px;border-top:1px solid #DDE4F0;
+            font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#5F6E87;line-height:1.5;">
+    Este é apenas um aviso informativo. Se você não reconhece este cadastro, avise a
+    administração.
+  </p>
+</th:block>
+</body>
+</html>

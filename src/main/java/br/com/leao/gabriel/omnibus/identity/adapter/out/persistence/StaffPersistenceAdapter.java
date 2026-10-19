@@ -25,9 +25,14 @@ public class StaffPersistenceAdapter implements StaffRepositoryPort {
    */
   @Override
   public Staff save(Staff staff) {
-    StaffJpaEntity entity = mapper.toEntity(staff);
-    StaffJpaEntity saved = jpaRepository.save(entity);
-    return mapper.toDomain(saved);
+    StaffJpaEntity entity =
+        staff.getId() == null
+            ? mapper.toEntity(staff)
+            : jpaRepository
+                .findById(UUID.fromString(staff.getId()))
+                .map(existing -> mapper.updateEntity(existing, staff))
+                .orElseThrow(() -> new IllegalStateException("Staff not found: " + staff.getId()));
+    return mapper.toDomain(jpaRepository.save(entity));
   }
 
   /**

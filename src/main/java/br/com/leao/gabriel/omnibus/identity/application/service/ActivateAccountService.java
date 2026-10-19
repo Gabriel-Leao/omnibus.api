@@ -4,9 +4,9 @@ import br.com.leao.gabriel.omnibus.identity.application.factory.AuthenticatedPri
 import br.com.leao.gabriel.omnibus.identity.application.usecase.ActivateAccountUseCase;
 import br.com.leao.gabriel.omnibus.identity.domain.exception.InvalidVerificationCodeException;
 import br.com.leao.gabriel.omnibus.identity.domain.exception.VerificationAttemptsExceededException;
-import br.com.leao.gabriel.omnibus.identity.domain.model.OtpType;
+import br.com.leao.gabriel.omnibus.identity.domain.model.TokenType;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.CustomerRepositoryPort;
-import br.com.leao.gabriel.omnibus.identity.domain.port.out.TokenIssuerPort;
+import br.com.leao.gabriel.omnibus.identity.domain.port.out.JwtTokenIssuerPort;
 import br.com.leao.gabriel.omnibus.identity.event.CustomerRegisteredEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -22,7 +22,7 @@ public class ActivateAccountService implements ActivateAccountUseCase {
 
   private final OtpVerifier otpVerifier;
   private final CustomerRepositoryPort customerRepository;
-  private final TokenIssuerPort tokenIssuer;
+  private final JwtTokenIssuerPort tokenIssuer;
   private final AuthenticatedPrincipalFactory principalFactory;
   private final ApplicationEventPublisher eventPublisher;
 
@@ -41,7 +41,7 @@ public class ActivateAccountService implements ActivateAccountUseCase {
       })
   public String execute(String email, String code) {
 
-    var customer = otpVerifier.verify(email, code, OtpType.ACCOUNT_ACTIVATION);
+    var customer = otpVerifier.verify(email, code, TokenType.ACCOUNT_ACTIVATION);
     var activatedCustomer = customerRepository.save(customer.activate());
     eventPublisher.publishEvent(
         new CustomerRegisteredEvent(activatedCustomer.getEmail(), activatedCustomer.getName()));

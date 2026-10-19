@@ -2,7 +2,7 @@ package br.com.leao.gabriel.omnibus.identity.application.service;
 
 import br.com.leao.gabriel.omnibus.identity.application.usecase.SendOtpUseCase;
 import br.com.leao.gabriel.omnibus.identity.domain.exception.ResendCooldownActiveException;
-import br.com.leao.gabriel.omnibus.identity.domain.model.OtpType;
+import br.com.leao.gabriel.omnibus.identity.domain.model.TokenType;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.CustomerRepositoryPort;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.UserTokenRepositoryPort;
 import br.com.leao.gabriel.omnibus.identity.event.OtpIssuedEvent;
@@ -19,19 +19,19 @@ import org.springframework.transaction.annotation.Transactional;
 public class SendOtpService implements SendOtpUseCase {
 
   private final CustomerRepositoryPort customerRepositoryPort;
-  private final VerificationOtpIssuer verificationOtpIssuer;
+  private final VerificationTokenIssuer verificationTokenIssuer;
   private final ApplicationEventPublisher eventPublisher;
   private final UserTokenRepositoryPort userTokenRepository;
 
   /**
    * Sends a verification OTP when the customer is eligible and the resend cooldown has elapsed.
    *
-   * @param email   the customer's email address
-   * @param otpType the purpose of the OTP
+   * @param email     the customer's email address
+   * @param tokenType the purpose of the OTP
    */
   @Override
   @Transactional
-  public void execute(String email, OtpType otpType) {
+  public void execute(String email, TokenType tokenType) {
     var customerOptional = customerRepositoryPort.findByEmail(email);
 
     if (customerOptional.isEmpty()) {
@@ -40,32 +40,25 @@ public class SendOtpService implements SendOtpUseCase {
 
     var customer = customerOptional.get();
 
-    if (isNotEligible(customer.isActivated(), otpType)) {
+    if (!customer.canUseOtp(tokenType)) {
       return;
     }
 
     var token =
-        userTokenRepository.findLatestByUserIdAndType(customer.getId(), otpType).orElse(null);
+        userTokenRepository.findLatestByUserIdAndType(customer.getId(), tokenType).orElse(null);
 
     if (token != null && !token.isResendAllowed()) {
       throw new ResendCooldownActiveException();
     }
 
-    var otp = verificationOtpIssuer.issue(customer.getId(), otpType);
+    var otp = verificationTokenIssuer.issue(customer.getId(), tokenType);
 
     eventPublisher.publishEvent(
         new OtpIssuedEvent(
             customer.getEmail(),
             customer.getName(),
             otp,
-            otpType.getEmailSubject(),
-            otpType.getEmailTag()));
-  }
-
-  private boolean isNotEligible(boolean activated, OtpType otpType) {
-    return switch (otpType) {
-      case ACCOUNT_ACTIVATION -> activated;
-      case PASSWORD_RESET, EMAIL_CHANGE -> !activated;
-    };
+            tokenType.getEmailSubject(),
+            tokenType.getEmailTag()));
   }
 }

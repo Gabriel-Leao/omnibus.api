@@ -7,9 +7,9 @@ import br.com.leao.gabriel.omnibus.identity.domain.model.Customer;
 import br.com.leao.gabriel.omnibus.identity.domain.model.Staff;
 import br.com.leao.gabriel.omnibus.identity.domain.model.UserStatus;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.CustomerRepositoryPort;
+import br.com.leao.gabriel.omnibus.identity.domain.port.out.JwtTokenIssuerPort;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.PasswordEncoderPort;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.StaffRepositoryPort;
-import br.com.leao.gabriel.omnibus.identity.domain.port.out.TokenIssuerPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -27,7 +27,7 @@ public class AuthenticationService implements LoginUseCase {
   private final CustomerRepositoryPort customerRepository;
   private final StaffRepositoryPort staffRepository;
   private final PasswordEncoderPort passwordEncoder;
-  private final TokenIssuerPort tokenIssuer;
+  private final JwtTokenIssuerPort tokenIssuer;
   private final AuthenticatedPrincipalFactory authenticatedPrincipalFactory;
 
   /**

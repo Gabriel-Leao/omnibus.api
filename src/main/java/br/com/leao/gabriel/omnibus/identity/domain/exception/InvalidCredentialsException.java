@@ -8,7 +8,8 @@ import br.com.leao.gabriel.omnibus.kernel.adapter.domain.exception.ForbiddenExce
 public class InvalidCredentialsException extends ForbiddenException {
 
   /**
-   * Handles the InvalidCredentialsException operation.
+   * Creates the exception with a generic message that does not reveal whether the email address or
+   * the password was wrong.
    */
   public InvalidCredentialsException() {
     super("Invalid email or password");

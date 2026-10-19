@@ -98,12 +98,12 @@ public class Customer extends UserAccount {
   /**
    * Checks whether this customer can use an OTP of the supplied type.
    *
-   * @param otpType the OTP purpose to check
+   * @param tokenType the OTP purpose to check
    * @return {@code true} when the customer is eligible to use the OTP
    */
-  public boolean canUseOtp(OtpType otpType) {
-    return switch (otpType) {
-      case ACCOUNT_ACTIVATION -> !isActivated();
+  public boolean canUseOtp(TokenType tokenType) {
+    return switch (tokenType) {
+      case ACCOUNT_ACTIVATION -> getStatus() == UserStatus.PENDING_ACTIVATION;
       case PASSWORD_RESET, EMAIL_CHANGE -> isActivated();
     };
   }
@@ -134,6 +134,9 @@ public class Customer extends UserAccount {
    * Returns a copy of this customer transitioned to {@link UserStatus#ACTIVE}.
    */
   public Customer activate() {
+    if (getStatus() != UserStatus.PENDING_ACTIVATION) {
+      throw new IllegalStateException("Only pending customer accounts can be activated");
+    }
     return new Customer(
         getId(),
         getName(),

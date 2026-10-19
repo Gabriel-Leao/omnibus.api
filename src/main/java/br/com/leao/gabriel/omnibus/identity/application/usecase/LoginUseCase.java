@@ -14,7 +14,7 @@ public interface LoginUseCase {
    * @param rawPassword the user's plain-text password, as submitted
    * @return a signed access token
    * @throws InvalidCredentialsException if the email/password combination is invalid, or the
-   *                                     account is not in a loginable state
+   *                                     account is not in a login able state
    */
   String execute(String email, String rawPassword);
 }

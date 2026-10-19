@@ -38,28 +38,32 @@ public class Staff extends UserAccount {
   }
 
   /**
-   * Creates a staff member with administrator privileges.
+   * Creates a staff member on behalf of an administrator, in the pending activation state and
+   * without a password.
+   *
+   * <p>The staff member chooses a password later, when activating the account through
+   * {@link #activate(String)}.
    */
   public static Staff createByAdmin(
       String name,
       String email,
-      String passwordHash,
       StaffRole role,
       String employeeCode,
-      StaffDepartment department) {
+      StaffDepartment department,
+      LocalDate hiredAt) {
     return new Staff(
         null,
         name,
         email,
-        passwordHash,
-        UserStatus.ACTIVE,
+        null,
+        UserStatus.PENDING_ACTIVATION,
         null,
         null,
         null,
         role,
         employeeCode,
         department,
-        LocalDate.now());
+        hiredAt);
   }
 
   /**
@@ -90,6 +94,38 @@ public class Staff extends UserAccount {
         createdAt,
         updatedAt,
         deletedAt,
+        role,
+        employeeCode,
+        department,
+        hiredAt);
+  }
+
+  /**
+   * Returns a copy of this staff member with the given password hash, transitioned to {@link
+   * UserStatus#ACTIVE}.
+   *
+   * <p>Only an account in the pending activation state can be activated. The identifier, creation
+   * timestamp and profile data are preserved, and the update timestamp is refreshed.
+   *
+   * @param passwordHash the encoded password chosen by the staff member
+   * @return the activated staff member
+   * @throws NullPointerException if {@code passwordHash} is {@code null}
+   * @throws IllegalStateException if the account is not pending activation
+   */
+  public Staff activate(String passwordHash) {
+    Objects.requireNonNull(passwordHash, "Password hash must not be null");
+    if (getStatus() != UserStatus.PENDING_ACTIVATION) {
+      throw new IllegalStateException("Only pending staff accounts can be activated");
+    }
+    return reconstruct(
+        getId(),
+        getName(),
+        getEmail(),
+        passwordHash,
+        UserStatus.ACTIVE,
+        getCreatedAt(),
+        Instant.now(),
+        getDeletedAt(),
         role,
         employeeCode,
         department,

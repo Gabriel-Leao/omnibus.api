@@ -1,7 +1,7 @@
 package br.com.leao.gabriel.omnibus.identity.adapter.out.persistence.entity;
 
-import br.com.leao.gabriel.omnibus.identity.domain.model.OtpType;
 import br.com.leao.gabriel.omnibus.identity.domain.model.TokenStatus;
+import br.com.leao.gabriel.omnibus.identity.domain.model.TokenType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -43,7 +43,7 @@ public class UserTokenJpaEntity {
 
   @Enumerated(EnumType.STRING)
   @Column(name = "token_type", nullable = false)
-  private OtpType otpType;
+  private TokenType tokenType;
 
   @Column(name = "target_email")
   private String targetEmail;

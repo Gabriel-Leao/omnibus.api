@@ -1,13 +1,19 @@
 package br.com.leao.gabriel.omnibus.identity.application.service;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.CUSTOMER_EMAIL;
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.CUSTOMER_ID;
+import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.activeCustomer;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import br.com.leao.gabriel.omnibus.identity.domain.exception.CustomerNotFoundException;
 import br.com.leao.gabriel.omnibus.identity.domain.model.Customer;
+import br.com.leao.gabriel.omnibus.identity.domain.model.UserStatus;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.CustomerRepositoryPort;
 import br.com.leao.gabriel.omnibus.identity.event.PasswordResetCompletedEvent;
 import java.util.Optional;
@@ -16,6 +22,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
@@ -24,16 +32,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @ExtendWith(MockitoExtension.class)
 class ResetPasswordServiceTest {
 
-  private static final UUID CUSTOMER_ID = UUID.randomUUID();
-  private static final String EMAIL = "gabriel@example.com";
-  private static final String NEW_PASSWORD = "new-password";
-  private static final String PASSWORD_HASH = "hashed-password";
+  private static final UUID CUSTOMER_UUID = UUID.fromString(CUSTOMER_ID);
+  private static final String NEW_PASSWORD = "NewPassword@123";
+  private static final String NEW_PASSWORD_HASH = "new-hashed-password";
 
   @Mock private CustomerRepositoryPort customerRepository;
   @Mock private PasswordEncoder passwordEncoder;
   @Mock private ApplicationEventPublisher eventPublisher;
-  @Mock private Customer customer;
-  @Mock private Customer updatedCustomer;
 
   private ResetPasswordService service;
 
@@ -43,30 +48,68 @@ class ResetPasswordServiceTest {
   }
 
   @Test
-  @DisplayName("Should hash the password, save the customer and publish the completed event")
-  void shouldResetPassword() {
-    when(customerRepository.findById(CUSTOMER_ID)).thenReturn(Optional.of(customer));
-    when(passwordEncoder.encode(NEW_PASSWORD)).thenReturn(PASSWORD_HASH);
-    when(customer.changePassword(PASSWORD_HASH)).thenReturn(updatedCustomer);
-    when(customer.getEmail()).thenReturn(EMAIL);
+  @DisplayName("Should save the customer with the encoded new password, never the raw one")
+  void shouldSaveCustomerWithEncodedPassword() {
+    // given
+    givenExistingCustomer();
 
-    service.execute(CUSTOMER_ID, NEW_PASSWORD);
+    // when
+    service.execute(CUSTOMER_UUID, NEW_PASSWORD);
 
-    verify(passwordEncoder).encode(NEW_PASSWORD);
-    verify(customer).changePassword(PASSWORD_HASH);
-    verify(customerRepository).save(updatedCustomer);
-    verify(eventPublisher).publishEvent(new PasswordResetCompletedEvent(EMAIL));
+    // then
+    ArgumentCaptor<Customer> saved = ArgumentCaptor.forClass(Customer.class);
+    verify(customerRepository).save(saved.capture());
+    assertThat(saved.getValue().getPasswordHash()).isEqualTo(NEW_PASSWORD_HASH);
+    assertThat(saved.getValue().getPasswordHash()).isNotEqualTo(NEW_PASSWORD);
   }
 
   @Test
-  @DisplayName("Should reject a reset when the customer does not exist")
-  void shouldRejectUnknownCustomer() {
-    when(customerRepository.findById(CUSTOMER_ID)).thenReturn(Optional.empty());
+  @DisplayName("Should keep the customer identity and status when resetting the password")
+  void shouldKeepCustomerIdentityAndStatus() {
+    // given
+    givenExistingCustomer();
 
-    assertThrows(CustomerNotFoundException.class, () -> service.execute(CUSTOMER_ID, NEW_PASSWORD));
+    // when
+    service.execute(CUSTOMER_UUID, NEW_PASSWORD);
 
-    verify(passwordEncoder, never()).encode(any());
-    verify(customerRepository, never()).save(any());
-    verify(eventPublisher, never()).publishEvent(any());
+    // then
+    ArgumentCaptor<Customer> saved = ArgumentCaptor.forClass(Customer.class);
+    verify(customerRepository).save(saved.capture());
+    assertThat(saved.getValue().getId()).isEqualTo(CUSTOMER_ID);
+    assertThat(saved.getValue().getEmail()).isEqualTo(CUSTOMER_EMAIL);
+    assertThat(saved.getValue().getStatus()).isEqualTo(UserStatus.ACTIVE);
+  }
+
+  @Test
+  @DisplayName("Should warn the account holder only after the new password is saved")
+  void shouldPublishEventAfterSaving() {
+    // given
+    givenExistingCustomer();
+
+    // when
+    service.execute(CUSTOMER_UUID, NEW_PASSWORD);
+
+    // then
+    InOrder order = inOrder(customerRepository, eventPublisher);
+    order.verify(customerRepository).save(any(Customer.class));
+    order.verify(eventPublisher).publishEvent(new PasswordResetCompletedEvent(CUSTOMER_EMAIL));
+  }
+
+  @Test
+  @DisplayName("Should fail without side effects when the customer no longer exists")
+  void shouldFailForUnknownCustomer() {
+    // given
+    when(customerRepository.findById(CUSTOMER_UUID)).thenReturn(Optional.empty());
+
+    // when / then
+    assertThatThrownBy(() -> service.execute(CUSTOMER_UUID, NEW_PASSWORD))
+        .isInstanceOf(CustomerNotFoundException.class)
+        .hasMessageContaining(CUSTOMER_ID);
+    verifyNoInteractions(passwordEncoder, eventPublisher);
+  }
+
+  private void givenExistingCustomer() {
+    when(customerRepository.findById(CUSTOMER_UUID)).thenReturn(Optional.of(activeCustomer()));
+    when(passwordEncoder.encode(NEW_PASSWORD)).thenReturn(NEW_PASSWORD_HASH);
   }
 }

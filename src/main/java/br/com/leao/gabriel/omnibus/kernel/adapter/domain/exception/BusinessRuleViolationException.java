@@ -6,7 +6,9 @@ package br.com.leao.gabriel.omnibus.kernel.adapter.domain.exception;
 public abstract class BusinessRuleViolationException extends DomainException {
 
   /**
-   * Handles the BusinessRuleViolationException operation.
+   * Creates the exception with the given message.
+   *
+   * @param message the detail message describing the error
    */
   protected BusinessRuleViolationException(String message) {
     super(message);

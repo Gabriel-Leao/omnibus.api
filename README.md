@@ -13,8 +13,10 @@ This project is under incremental development, documented publicly as part of my
 The foundation (data modelling, migrations, environment configuration, CI, hexagonal architecture
 and the quality pipeline) is in place. The **`Customer` registration and authentication** flow is
 complete and tested end to end (domain, persistence, validation, JWT, email notifications and unit
-tests); the equivalent `Staff` flow (creation restricted to administrators) is still pending (see
-the [Roadmap](#roadmap)).
+tests). The `Staff` flow is implemented as well: an administrator registers a staff member, who
+receives a one-time activation link by email and chooses their own password (see
+[Staff accounts](#staff-accounts-admin-registration-and-link-activation)). Email change and refresh
+tokens are still pending (see the [Roadmap](#roadmap)).
 
 ---
 
@@ -37,7 +39,7 @@ the [Roadmap](#roadmap)).
 | Build                 | Maven                                                                |
 | Code Quality          | Checkstyle (Google Style) + Spotless                                 |
 | CI                    | GitHub Actions (build, tests, Checkstyle, Spotless on every push/PR) |
-| Testing               | JUnit 5 + Mockito                                                    |
+| Testing               | JUnit 5 + Mockito + AssertJ                                          |
 
 ---
 
@@ -97,7 +99,7 @@ governs the structure *inside* one.
 | Module         | Type   | Responsibility                                                                                                                                                                                                                                                  | Depends on                                 |
 |----------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
 | `kernel`       | `OPEN` | Cross-cutting infrastructure with no business knowledge: the `DomainException` hierarchy, `GlobalExceptionHandler`, `TraceIdFilter`, `@EnumValue` validation, JWT **validation** (`JwtAuthenticationFilter`, `JwtTokenParser`), `SecurityConfig`, `AsyncConfig` | *(shared — see below)*                     |
-| `identity`     | closed | Customer/Staff accounts, authentication, OTP issuance/verification, JWT **issuance** (`JwtTokenIssuerAdapter`) — publishes events, never calls another module directly                                                                                          | `kernel` (implicit)                        |
+| `identity`     | closed | Customer/Staff accounts, authentication, OTP issuance/verification, JWT **issuance** (`JwtJwtTokenIssuerAdapter`) — publishes events, never calls another module directly                                                                                       | `kernel` (implicit)                        |
 | `notification` | closed | Turns identity's events into emails (SMTP + Thymeleaf) — owns its own copy, subject lines and templates                                                                                                                                                         | `kernel` (implicit), `identity.event` only |
 
 `kernel` is declared once as a shared module (`@Modulithic(sharedModules = "kernel")` on
@@ -115,14 +117,15 @@ kernel  ←  identity  →  (events)  →  notification
 `kernel` depends on nothing. `identity` depends only on `kernel`. `notification` depends only on
 `kernel` and on `identity.event` — a `@NamedInterface`-exposed package of plain event records
 (`OtpIssuedEvent`, `CustomerRegisteredEvent`, `DuplicateRegistrationAttemptedEvent`,
-`PasswordResetCompletedEvent`). `identity` never imports anything from `notification`, and
+`PasswordResetCompletedEvent`, `StaffVerificationEmailEvent`, `StaffRegisterEvent`). `identity`
+never imports anything from `notification`, and
 `notification` never imports `identity`'s domain model, ports, or persistence — only the event
 records. Concretely: `identity`'s application services call
 `ApplicationEventPublisher.publishEvent(...)` instead of an `EmailSenderPort`-style call;
 `notification`'s `IdentityNotificationListener` (`@ApplicationModuleListener`) reacts to those
 events and decides how to turn them into an email — including owning the static subject lines that
 aren't derived from identity's domain (only `OtpIssuedEvent`'s subject/tag are, since they come
-from `OtpType`, which only `identity` knows about).
+from `TokenType`, which only `identity` knows about).
 
 ### Verifying the boundary
 
@@ -188,13 +191,13 @@ module:
 
 | Class                                                    | Concern                                                  | Module     | Rationale                                                                                                                         |
 |----------------------------------------------------------|----------------------------------------------------------|------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| `JwtTokenIssuerAdapter`                                  | **Issuing** tokens (implements `TokenIssuerPort`)        | `identity` | Every caller of `TokenIssuerPort` lives in `identity`'s application services — nothing else ever issues a token.                  |
+| `JwtJwtTokenIssuerAdapter`                               | **Issuing** tokens (implements `JwtTokenIssuerPort`)     | `identity` | Every caller of `JwtTokenIssuerPort` lives in `identity`'s application services — nothing else ever issues a token.               |
 | `JwtTokenParser`, `JwtAuthenticationFilter`              | **Validating** tokens on every request                   | `kernel`   | Every module's endpoints sit behind the same filter chain — this is cross-cutting infrastructure, not identity's private concern. |
 | `SecurityConfig`                                         | `SecurityFilterChain`, CORS, method security             | `kernel`   | App-wide HTTP security wiring.                                                                                                    |
 | `UserDetailsServiceImpl`, `BcryptPasswordEncoderAdapter` | Looks up/encodes credentials for a specific account type | `identity` | Concerned with `Customer`/`Staff`, not generic infrastructure.                                                                    |
 
 The one thing that made the split safe: `JwtTokenParser.extractPurpose(Claims)` returns a plain
-`String`, not identity's `OtpType` enum. Early on, `kernel`'s filter compared the purpose claim
+`String`, not identity's `TokenType` enum. Early on, `kernel`'s filter compared the purpose claim
 against `OtpType.PASSWORD_RESET` directly — which meant `kernel` had a compile-time dependency on
 `identity`, defeating the point of `kernel` being shared/dependency-free. Comparing raw strings
 (`"PASSWORD_RESET".equals(purpose)`) keeps identical runtime behaviour with zero cross-module
@@ -250,25 +253,34 @@ constraints (`@EnumValue` in `kernel`, `@MinimumAge` and `@PasswordMatches` in
 - **`@MinimumAge`**: validates a minimum age from a date of birth, without persisting a calculated
   age.
 - **`@EnumValue`**: validates that a `String` matches a constant of an arbitrary enum, reusable for
-  any domain enum.
+  any domain enum. It only applies to `String` fields: request DTOs that already declare the enum
+  type itself (such as `RegisterStaffRequest`) don't need it, because Jackson rejects an unknown
+  constant while reading the body and the `GlobalExceptionHandler` answers `400`.
 - **`@PasswordMatches`**: a class-level constraint (via the `PasswordConfirmable` interface,
-  satisfied automatically by the *records*) that compares `password` and `confirmPassword`.
+  satisfied automatically by the *records*) that compares `password` and `confirmPassword`. It only
+  belongs on requests that actually carry both fields (`RegisterCustomerRequest`,
+  `ResetPasswordRequest`, `ActivateStaffRequest`) — `RegisterStaffRequest` has no password, since
+  the staff member chooses it later, at activation.
 
 ### Tests for the custom validations
 
 The custom constraints have isolated unit tests, checking their rules directly without needing to
 start the full Spring context:
 
-- **`EnumValueValidatorTest`**: checks valid values, invalid values and `null` values, as well as
-  the custom violation message.
+- **`EnumValueValidatorTest`**: checks valid values, invalid values (listing the accepted ones in
+  the message), case sensitivity and `null` values.
 - **`MinimumAgeValidatorTest`**: checks the configured minimum age, including cases below the
-  limit, exactly at the limit, and `null` values.
-- **`PasswordMatchesValidatorTest`**: checks matching passwords, differing passwords and the
-  behaviour when one of the values is `null`, as well as ensuring the violation is attributed to
-  the `confirmPassword` field.
+  limit, exactly at the limit, the day before the 18th birthday, and `null` values.
+- **`PasswordMatchesValidatorTest`**: checks matching passwords, differing passwords, case
+  sensitivity and the behaviour when one of the values is `null`, as well as ensuring the violation
+  is attributed to the `confirmPassword` field.
 
-This approach keeps the validation-rule tests fast and independent of the database, the Spring
-context or external infrastructure.
+The request DTOs are additionally validated through a real `Validator`
+(`RegisterCustomerRequestTest`,
+`RegisterStaffRequestTest`, `ActivateStaffRequestTest`, `VerifyCodeRequestTest`,
+`ResetPasswordRequestTest`), so the combination of annotations on each record — not only each
+annotation in isolation — is what gets verified. This is the kind of test that catches a constraint
+applied to a type it cannot validate, which would otherwise only fail at runtime.
 
 ### Error handling
 
@@ -277,7 +289,9 @@ exceptions into standardised HTTP responses, including a `traceId` generated per
 `MDC`) to correlate logs and error responses. Domain exceptions follow a hierarchy by category
 (`NotFoundException`, `ConflictException`, `ForbiddenException`, `BusinessRuleViolationException`),
 so new, specific exceptions (in products, orders, etc.) never require changing the central handler
-— extending the right category is enough. There's also a dedicated handler for
+— extending the right category is enough (`InvalidActivationTokenException`, for instance, extends
+`BusinessRuleViolationException` so that an invalid or expired staff activation link answers `400`
+instead of falling through to the generic `500` handler). There's also a dedicated handler for
 `DataIntegrityViolationException`, converted into a generic `409 Conflict`: a safety net for
 constraint violations that slip past the application-level validations (such as two concurrent OTP
 issuances racing for the active-token unique index).
@@ -291,8 +305,8 @@ Login and token issuance follow the same ports/adapters separation as the rest o
 - **`LoginUseCase`** (input port) is implemented by `AuthenticationService`, which locates the
   account (checking `Customer` and then `Staff`, since the email alone doesn't indicate the type),
   validates the password and the status (`ACTIVE`), and delegates token issuance to
-  `TokenIssuerPort` — an output port that has no idea the token issued is specifically a JWT.
-- **`JwtTokenIssuerAdapter`** (`identity/adapter/out/security/`) and **`JwtTokenParser`**
+  `JwtTokenIssuerPort` — an output port that has no idea the token issued is specifically a JWT.
+- **`JwtJwtTokenIssuerAdapter`** (`identity/adapter/out/security/`) and **`JwtTokenParser`**
   (`kernel/adapter/out/security/`) contain the entire dependency on `io.jsonwebtoken` — if the token
   mechanism changed tomorrow, not a single line of
   the domain or application layer would need to change.
@@ -329,8 +343,9 @@ reset and (in future) email change flows, all backed by the same `user_tokens` t
 
 - **`UserToken`** (domain) stores only the code's **SHA-256 hash** — never the plaintext value —
   along with its type (`ACCOUNT_ACTIVATION`, `PASSWORD_RESET`, `EMAIL_CHANGE`), expiry, attempt
-  count and whether it's already been used.
-- **`VerificationOtpIssuer`** (shared component in `identity/application/service/`) centralises
+  count and whether it's already been used. A token revoked after the third wrong attempt also
+  records *when* it was revoked (`revokedAt`), so a `REVOKED` status never exists without a date.
+- **`VerificationTokenIssuer`** (shared component in `identity/application/service/`) centralises
   issuance:
   checks the daily limit via Redis, revokes any of the user's still-active tokens (via a
   `SELECT ... FOR UPDATE` to serialise concurrent issuances instead of racing for the
@@ -352,9 +367,11 @@ reset and (in future) email change flows, all backed by the same `user_tokens` t
 - **`ResetPasswordService`** changes the password of the `Customer` authenticated by the reset
   token, re-encoding it with the configured `PasswordEncoder`.
 - **`SendOtpService`** unifies (re)sending a code for all three OTP types: checks that the customer
-  exists and is in the right state for the requested type (`Customer.canUseOtp`/`isEligible`),
+  exists and is in the right state for the requested type through `Customer.canUseOtp` — the same
+  rule `OtpVerifier` applies, so a code is never sent to an account that couldn't use it —
   honours the **60-second cooldown** between issuances (`UserToken.isResendAllowed`), delegates
-  issuance to `VerificationOtpIssuer` and publishes an `OtpIssuedEvent` for `notification` to send.
+  issuance to `VerificationTokenIssuer` and publishes an `OtpIssuedEvent` for `notification` to
+  send.
   It's the service behind
   `POST /auth/resend-activation` and `POST /password-reset`.
 - **`AuthenticatedPrincipalFactory`** centralises building an `AuthenticatedPrincipal` from a
@@ -362,12 +379,28 @@ reset and (in future) email change flows, all backed by the same `user_tokens` t
   `ActivateAccountService` (activation), avoiding duplicating the logic of which authority each
   account type receives.
 
+**Which accounts can use which code.** The eligibility rule lives in the domain, in
+`Customer.canUseOtp(TokenType)`:
+
+| Code type                         | Allowed only while the customer is… |
+|-----------------------------------|-------------------------------------|
+| `ACCOUNT_ACTIVATION`              | `PENDING_ACTIVATION`                |
+| `PASSWORD_RESET` / `EMAIL_CHANGE` | `ACTIVE`                            |
+
+`Customer.activate()` enforces the same thing (it throws `IllegalStateException` for any other
+status, exactly as `Staff.activate()` does). Without this, a `BANNED` or `SUSPENDED` customer could
+request an activation code and turn their own account back into `ACTIVE`.
+
 A `@Transactional` gotcha worth noting: by default, an unhandled `RuntimeException` rolls back the
 entire transaction — including the attempt-counter increment that should persist alongside the
 rejection of an invalid code. Fixed with
-`@Transactional(noRollbackFor = InvalidVerificationCodeException.class)` on
-`ActivateAccountService` and `VerifyPasswordResetService`, since that exception represents expected
-business flow, not a technical failure that should undo what's already happened.
+`@Transactional(noRollbackFor = {InvalidVerificationCodeException.class,
+VerificationAttemptsExceededException.class})` on `ActivateAccountService` and
+`VerifyPasswordResetService`, since both exceptions represent expected business flow, not a
+technical failure that should undo what's already happened. The second one matters as much as the
+first: the *third* wrong attempt is what revokes the code, and if that exception rolled back, the
+counter would never reach the limit and the code could be guessed indefinitely. Both services have a
+test that reads the annotation, so this can't silently regress.
 
 ### Code issuance limit (Redis)
 
@@ -381,19 +414,65 @@ relationship to other entities — lives in Redis.
 
 ---
 
+## Staff accounts: admin registration and link activation
+
+Staff members never self-register. The flow has two steps and two different audiences:
+
+1. **`POST /admin/staff/register`** — restricted to `ADMIN` (`@PreAuthorize("hasRole('ADMIN')")`).
+   The administrator sends name, email, role, employee code, department and hire date — **no
+   password**. `RegisterStaffService` checks that the email belongs to the company (it must contain
+   the configured `spring.mail.prefix`, e.g. `@omnibus.com`), that neither the email nor the
+   employee
+   code is already taken, saves the `Staff` as `PENDING_ACTIVATION` with no password hash, issues an
+   activation token and publishes a `StaffVerificationEmailEvent`.
+2. **`POST /admin/staff/activate`** — public, because the person has no credentials yet. The staff
+   member opens the link from the email, chooses a password and confirms it. `ActivateStaffService`
+   looks the token up by its hash, loads the staff member, activates the account with the encoded
+   password and revokes the token in the same transaction, so the link works exactly once.
+
+Design decisions worth knowing:
+
+- **A long random token instead of a 6-digit code.** The activation link is valid for **48 hours**
+  and carries 256 bits of randomness (`SecureActivationTokenGeneratorAdapter`, URL-safe Base64, 43
+  characters). A short code would be guessable; a link nobody can guess doesn't need an attempt
+  counter. Only its SHA-256 hash is stored, in the same `user_tokens` table and with the same
+  one-active-token-per-user guarantee as the customer codes.
+- **The event carries the *plain token*, and only `notification` builds the URL.**
+  `StaffVerificationEmailEvent` holds the raw token; `IdentityNotificationListener` combines it with
+  `app.frontend-url` into `<frontend>/admin/staff/activate?token=<token>`. Putting a path or a URL
+  inside the event would break the link, because the frontend sends back exactly what it received
+  and the API hashes exactly that.
+- **Same answer for every invalid link.** An unknown, expired, already-used or mismatched token, a
+  token that belongs to a non-staff account, and a staff member that isn't pending all raise the
+  same
+  `InvalidActivationTokenException` (`400`), never revealing which one it was.
+- **No token in the HTTP response.** `201 Created` only says a link was sent
+  (`StaffRegistrationResponse`); the token exists solely in the email.
+- **Validation happens at the edge.** Both requests are annotated with `@Valid`, and
+  `RegisterStaffRequest` requires role, department and hire date (`Staff` itself would otherwise
+  throw a
+  `NullPointerException` and answer `500`).
+
+> **Known limitation**: the company-email check uses `contains`, which is what the configuration
+> name (`prefix`) describes but is weaker than an `endsWith` on the domain — an address such as
+> `someone@omnibus.com@other.io` would pass. Worth tightening when the staff flow is hardened.
+
+---
+
 ## Email notifications
 
 Email is entirely owned by the `notification` module and reached via **application events**, not a
 port `identity` calls directly. `identity`'s application services publish a plain event
 (`OtpIssuedEvent`, `CustomerRegisteredEvent`, `DuplicateRegistrationAttemptedEvent`,
-`PasswordResetCompletedEvent` — see [Modules](#modules)) through Spring's
+`PasswordResetCompletedEvent`, `StaffVerificationEmailEvent`, `StaffRegisterEvent` — see
+[Modules](#modules)) through Spring's
 `ApplicationEventPublisher`; `identity` has no idea an email gets sent as a result, let alone how.
 
 - **`IdentityNotificationListener`** (`notification/application/`, `@ApplicationModuleListener` per
   event) is the only class in `notification` that imports anything from `identity` — and it only
   imports the event records. It decides the template and, for the three events with no
   identity-specific copy, the subject line too. `OtpIssuedEvent`'s subject/tag are the exception:
-  they're resolved in `identity` from `OtpType` before publishing, since only `identity` can call
+  they're resolved in `identity` from `TokenType` before publishing, since only `identity` can call
   methods on its own enum.
 - **`EmailNotifier`** (`notification/adapter/out/`) builds the `MimeMessage` via `JavaMailSender`
   and delegates HTML rendering to `EmailTemplateRenderer`. It's `@Async`: listeners already run
@@ -403,7 +482,9 @@ port `identity` calls directly. `identity`'s application services publish a plai
   templates under `src/main/resources/notification/templates/email/`, using `layout.html` as the
   shared base fragment and a subfolder per originating module for the content templates —
   `identity/otp.html`, `identity/duplicate-registration.html`, `identity/password-reset.html`,
-  `identity/registration-confirmation.html`. `layout.html` stays outside that subfolder since it's
+  `identity/registration-confirmation.html`, `identity/staff-verification.html` and
+  `identity/staff-registration-confirmation.html` (the two staff templates share
+  `staff-layout.html`). `layout.html` stays outside that subfolder since it's
   generic chrome, not identity's; when another module starts sending email, it gets its own
   `email/<module>/` subfolder alongside `identity/`, with no risk of collision.
 - **`AsyncConfig`** (`kernel/config/`) defines the executor used by `@Async` sends — kept in
@@ -411,12 +492,14 @@ port `identity` calls directly. `identity`'s application services publish a plai
 
 Events published today:
 
-| Event                                 | When it's published                                     |
-|---------------------------------------|---------------------------------------------------------|
-| `OtpIssuedEvent`                      | Code issuance (account activation or password reset)    |
-| `DuplicateRegistrationAttemptedEvent` | Registration attempt with an already-registered email   |
-| `PasswordResetCompletedEvent`         | Confirmation that the password was changed successfully |
-| `CustomerRegisteredEvent`             | Confirmation that registration/activation was completed |
+| Event                                 | When it's published                                          |
+|---------------------------------------|--------------------------------------------------------------|
+| `OtpIssuedEvent`                      | Code issuance (account activation or password reset)         |
+| `DuplicateRegistrationAttemptedEvent` | Registration attempt with an already-registered email        |
+| `PasswordResetCompletedEvent`         | Confirmation that the password was changed successfully      |
+| `CustomerRegisteredEvent`             | Confirmation that registration/activation was completed      |
+| `StaffVerificationEmailEvent`         | An administrator registered a staff member (activation link) |
+| `StaffRegisterEvent`                  | A staff member activated their account                       |
 
 In development, emails are captured by a Mailtrap virtual inbox (see the
 [Email in development](#email-in-development-mailtrap) section), allowing the rendered HTML to be
@@ -621,23 +704,113 @@ The project has a quality pipeline integrated into the build (`mvn verify`), run
 ### Automated testing
 
 - **JUnit 5** — the framework used for the automated tests.
-- **Mockito** — used to isolate dependencies and test components individually.
-- **Unit tests** — used mainly for domain rules, services and validators, avoiding unnecessary
-  dependence on external infrastructure.
+- **Mockito** — used to isolate *ports and collaborators* (repositories, the event publisher, the
+  password encoder, the rate limiter). Domain objects are never mocked.
+- **AssertJ** — the only assertion library, so every test reads the same way.
+- **Unit tests** — cover domain rules, services, adapters, validators, controllers and the
+  notification module, avoiding unnecessary dependence on external infrastructure.
 - **Module boundary test** — `ModularityTests` runs `ApplicationModules.verify()` and fails on any
   illegal dependency between `kernel`, `identity` and `notification`.
-- **Context tests** — used when it's necessary to verify the Spring context's start-up and
-  integration.
+- **Context test** — `OmnibusApplicationTests` starts the whole application against a real
+  PostgreSQL (Testcontainers) and runs the Flyway migrations.
 
 The test tree mirrors the main source one package for package (`identity/`, `kernel/`,
-`notification/`), so a class and its test always share a package. Services that used to call an
-email port are now tested by asserting the event they publish (for example
-`verify(eventPublisher).publishEvent(new OtpIssuedEvent(...))`), and `notification` is tested from
-the other side: `IdentityNotificationListenerTest` builds plain event records and verifies the
-resulting `EmailNotifier` call, with no identity domain type involved.
+`notification/`), so a class and its test always share a package.
+
+#### What a test here is for
+
+The suite is written to exercise **business rules**, not to make the build green. A test asserts an
+observable outcome — the state that was saved, the event that was published, the exception that
+was raised, the status that was returned — never just that a method was called. In practice:
+
+- **Real domain objects, not mocks.** Services are tested with real `Customer`, `Staff` and
+  `UserToken` instances built by `IdentityFixtures`, and the test inspects what actually reaches
+  the repository through an `ArgumentCaptor`. Mocking an entity would make the test restate the
+  implementation instead of checking the rule.
+- **Matrices instead of single examples.** Rules that depend on a status or a role are
+  `@ParameterizedTest`s over *every* `UserStatus`, `TokenType` or `StaffRole`, so a new enum value
+  that is mishandled shows up as a failing case rather than as an untested gap.
+- **Both sides of every boundary.** Attempt 2 and attempt 3, 59 and 61 seconds, the 3rd and 4th
+  code of the day, 17 years and 18 years old.
+- **Failure paths verify the absence of side effects.** When a code is invalid, the test asserts
+  that nothing was saved, no token was issued and no event was published (`verifyNoInteractions`).
+- **Security properties are tested as properties.** Raw passwords never reach the repository, only
+  hashes are stored, a login failure message is identical for an unknown email and for a wrong
+  password, a forged or expired JWT leaves the caller anonymous, and a token claiming the
+  `PASSWORD_RESET` authority without the matching `purpose` is rejected.
+- **Annotations that carry a rule are tested too.** `@Transactional(noRollbackFor = ...)`,
+  `@PreAuthorize("hasRole('ADMIN')")`, `@Valid` and `@Async` each hold a rule that no ordinary
+  call would reveal, so a small reflection test pins them.
+
+#### Test conventions
+
+Every test class follows the same shape:
+
+```java
+
+@ExtendWith(MockitoExtension.class)            // only when the class uses mocks
+class ActivateStaffServiceTest {
+
+  private static final String PLAIN_TOKEN = "plain-activation-token";
+
+  @Mock
+  private UserTokenRepositoryPort tokenRepository;   // ports only
+
+  private ActivateStaffService service;
+
+  @BeforeEach
+  void setUp() {
+    service = new ActivateStaffService(...)// explicit construction
+  }
+
+  @Test
+  @DisplayName("Should consume the token so the same link cannot be used twice")
+  void shouldRevokeTheTokenAfterUse() {
+    // given
+    ...
+    // when
+    ...
+    // then
+    ...
+  }
+
+  private void givenValidToken() { ...}                   // helpers at the bottom
+}
+```
+
+- `@DisplayName("Should …")` on every test, with a matching `shouldXxx` method name.
+- `// given`, `// when` and `// then` blocks (`// when / then` for `assertThatThrownBy`).
+- Constants first, `@Mock` ports next, the system under test built in `@BeforeEach`, helpers last.
+- Shared builders live in `IdentityFixtures`; nothing builds a domain object by hand twice.
+- Formatting is enforced like production code: the tests go through Spotless (Google Java Format),
+  so a badly formatted test fails the build.
+
+#### TDD workflow
+
+New behaviour and bug fixes follow the same loop:
+
+1. **Red** — write the test that describes the rule and watch it fail for the right reason.
+2. **Green** — make the smallest production change that satisfies it.
+3. **Refactor** — clean up with the suite as a safety net.
+
+When a test fails, the question is always *"is the rule wrong in the code, or is the test wrong?"*.
+A test is never loosened to make it pass: if it describes the intended behaviour, the fix belongs in
+production. This is not hypothetical — writing the suite this way exposed real defects (a staff
+activation link that could never work, a password-reset code that could be guessed indefinitely,
+banned customers able to reactivate themselves, and others), each now guarded by a test.
+
+#### Running subsets of the suite
+
+```bash
+./mvnw test                                   # everything
+./mvnw test -Dtest=CustomerTest               # one class
+./mvnw test -Dtest='*ServiceTest'             # all use case services
+./mvnw verify                                 # tests + Spotless + Checkstyle, as in CI
+```
 
 Hexagonal Architecture allows most of the tests to remain independent of the Spring context and
-the database, reducing execution time and making the tests more deterministic.
+the database, reducing execution time and making the tests more deterministic. Only
+`OmnibusApplicationTests` needs Docker.
 
 ---
 
@@ -652,11 +825,10 @@ the database, reducing execution time and making the tests more deterministic.
 - [ ] **Stage 3** — Authentication and authorisation with Spring Security + JWT — *in progress:
   login, `JwtAuthenticationFilter`, `RoleHierarchy`, account activation via OTP code (rate-limited
   via Redis), code resend with cooldown, complete password reset (request code, verify, confirm
-  new password with a scope-restricted token), email notifications via Thymeleaf templates (OTP,
-  duplicate registration, password changed, registration completed) and post-activation token
-  issuance all done and tested; still missing: `Staff` creation (restricted to `ADMIN`), email
-  change and refresh tokens*
-  boundaries verified by `ModularityTests`
+  new password with a scope-restricted token), `Staff` creation restricted to `ADMIN` with
+  email-link activation, email notifications via Thymeleaf templates (OTP, duplicate registration,
+  password changed, registration completed, staff activation) and post-activation token issuance
+  all done and tested; still missing: email change and refresh tokens*
 - [ ] **Stage 4** — Shopping cart and Orders
 - [ ] **Stage 5** — Wishlist with restock notifications
 

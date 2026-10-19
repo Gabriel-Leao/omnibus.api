@@ -8,6 +8,7 @@ spring:
     username: ${MAIL_USERNAME}
     password: ${MAIL_PASSWORD}
     from: ${MAIL_USERNAME}
+    prefix: ${MAIL_PREFIX:@}
     properties:
       mail:
         smtp:

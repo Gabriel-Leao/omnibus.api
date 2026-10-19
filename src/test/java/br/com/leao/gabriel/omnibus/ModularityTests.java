@@ -1,5 +1,6 @@
 package br.com.leao.gabriel.omnibus;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
@@ -19,6 +20,8 @@ class ModularityTests {
   private final ApplicationModules modules = ApplicationModules.of(OmnibusApplication.class);
 
   @Test
+  @DisplayName(
+      "Should respect the module boundaries declared for kernel, identity and notification")
   void verifiesModularStructure() {
     modules.verify();
   }

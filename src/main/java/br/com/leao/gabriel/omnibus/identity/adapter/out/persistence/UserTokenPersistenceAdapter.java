@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * Persistence adapter implementing {@link UserTokenRepositoryPort} using JPA/PostgreSQL.
+ * Adaptador de persistência que implementa {@link UserTokenRepositoryPort} com JPA/PostgreSQL.
  */
 @Component
 @RequiredArgsConstructor
@@ -24,10 +24,10 @@ public class UserTokenPersistenceAdapter implements UserTokenRepositoryPort {
   private final UserTokenPersistenceMapper mapper;
 
   /**
-   * Saves a user token.
+   * Salva um token de usuário.
    *
-   * @param token the domain token to persist
-   * @return the persisted token
+   * @param token token de domínio a ser persistido
+   * @return o token persistido
    */
   @Override
   public UserToken save(UserToken token) {
@@ -37,11 +37,11 @@ public class UserTokenPersistenceAdapter implements UserTokenRepositoryPort {
   }
 
   /**
-   * Finds the latest token issued for a user and token type.
+   * Busca o token mais recente emitido para um usuário e tipo.
    *
-   * @param userId the user's identifier
-   * @param type   the token type
-   * @return the latest matching token, if one exists
+   * @param userId identificador do usuário
+   * @param type   tipo do token
+   * @return o token correspondente mais recente, se existir
    */
   @Override
   public Optional<UserToken> findLatestByUserIdAndType(String userId, TokenType type) {
@@ -51,7 +51,7 @@ public class UserTokenPersistenceAdapter implements UserTokenRepositoryPort {
   }
 
   /**
-   * Flushes pending token persistence operations.
+   * Executa o flush das operações pendentes de persistência de tokens.
    */
   @Override
   public void flush() {
@@ -59,10 +59,10 @@ public class UserTokenPersistenceAdapter implements UserTokenRepositoryPort {
   }
 
   /**
-   * Finds the currently active token for the specified user, locking the row so concurrent issuance
-   * requests for the same user serialise instead of racing.
+   * Busca o token atualmente ativo para o usuário especificado, travando a linha para que emissões
+   * concorrentes do mesmo usuário se serializem em vez de disputar.
    *
-   * @param userId the user's identifier
+   * @param userId identificador do usuário
    */
   @Override
   public Optional<UserToken> findActiveByUserId(String userId) {
@@ -72,20 +72,20 @@ public class UserTokenPersistenceAdapter implements UserTokenRepositoryPort {
   }
 
   /**
-   * Finds the active token matching the given hash and type, without needing to know which user it
-   * belongs to.
+   * Busca o token ativo correspondente ao hash e tipo informados, sem precisar saber previamente a
+   * qual usuário ele pertence.
    *
-   * <p>This is the lookup used by flows that receive only the token itself, such as the staff
-   * activation link, where no user identifier accompanies the request. A token is active when it
-   * has been neither revoked nor used and has not yet expired at the moment of the call.
+   * <p>Essa busca é usada por fluxos que recebem apenas o próprio token, como o link de ativação de
+   * colaboradores. Um token está ativo quando não foi revogado nem usado e ainda não expirou no
+   * momento da chamada.
    *
-   * <p>Unlike {@link #findActiveByUserId(String)}, this query does not lock the row. Callers that
-   * must guarantee single use under concurrent requests therefore need an additional safeguard,
-   * such as optimistic locking.
+   * <p>Diferentemente de {@link #findActiveByUserId(String)}, esta consulta não trava a linha.
+   * Chamadores que precisam garantir uso único sob concorrência devem adotar uma salvaguarda
+   * adicional, como bloqueio otimista.
    *
-   * @param tokenHash the hash of the plain-text token, as produced by the matching generator port
-   * @param type      the purpose the token must have been issued for
-   * @return the active token, if one matches
+   * @param tokenHash hash do token em texto claro, produzido pelo port gerador correspondente
+   * @param type      finalidade para a qual o token deve ter sido emitido
+   * @return o token ativo correspondente, se existir
    */
   @Override
   public Optional<UserToken> findActiveByTokenHash(String tokenHash, TokenType type) {

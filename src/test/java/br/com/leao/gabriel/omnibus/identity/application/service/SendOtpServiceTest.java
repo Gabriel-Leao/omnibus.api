@@ -5,14 +5,11 @@ import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.CUSTOMER_ID;
 import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.CUSTOMER_NAME;
 import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.customer;
 import static br.com.leao.gabriel.omnibus.identity.IdentityFixtures.token;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import br.com.leao.gabriel.omnibus.identity.domain.exception.DailyTokenLimitExceededException;
-import br.com.leao.gabriel.omnibus.identity.domain.exception.ResendCooldownActiveException;
 import br.com.leao.gabriel.omnibus.identity.domain.model.TokenStatus;
 import br.com.leao.gabriel.omnibus.identity.domain.model.TokenType;
 import br.com.leao.gabriel.omnibus.identity.domain.model.UserStatus;
@@ -62,7 +59,7 @@ class SendOtpServiceTest {
     if (eligible) {
       when(userTokenRepository.findLatestByUserIdAndType(CUSTOMER_ID, type))
           .thenReturn(Optional.empty());
-      when(verificationTokenIssuer.issue(CUSTOMER_ID, type)).thenReturn(OTP);
+      when(verificationTokenIssuer.tryIssue(CUSTOMER_ID, type)).thenReturn(Optional.of(OTP));
     }
 
     // when
@@ -70,7 +67,7 @@ class SendOtpServiceTest {
 
     // then
     if (eligible) {
-      verify(verificationTokenIssuer).issue(CUSTOMER_ID, type);
+      verify(verificationTokenIssuer).tryIssue(CUSTOMER_ID, type);
       verify(eventPublisher)
           .publishEvent(
               new OtpIssuedEvent(
@@ -94,17 +91,18 @@ class SendOtpServiceTest {
   }
 
   @Test
-  @DisplayName("Should refuse to resend a code while the cooldown is still running")
-  void shouldRefuseResendDuringCooldown() {
+  @DisplayName("Should complete silently without sending when the cooldown is still running")
+  void shouldCompleteSilentlyDuringCooldown() {
     // given
     when(customerRepository.findByEmail(CUSTOMER_EMAIL))
         .thenReturn(Optional.of(customer(UserStatus.PENDING_ACTIVATION)));
     when(userTokenRepository.findLatestByUserIdAndType(CUSTOMER_ID, TokenType.ACCOUNT_ACTIVATION))
         .thenReturn(Optional.of(tokenIssuedSecondsAgo(10)));
 
-    // when / then
-    assertThatThrownBy(() -> service.execute(CUSTOMER_EMAIL, TokenType.ACCOUNT_ACTIVATION))
-        .isInstanceOf(ResendCooldownActiveException.class);
+    // when
+    service.execute(CUSTOMER_EMAIL, TokenType.ACCOUNT_ACTIVATION);
+
+    // then
     verifyNoInteractions(verificationTokenIssuer, eventPublisher);
   }
 
@@ -116,30 +114,32 @@ class SendOtpServiceTest {
         .thenReturn(Optional.of(customer(UserStatus.PENDING_ACTIVATION)));
     when(userTokenRepository.findLatestByUserIdAndType(CUSTOMER_ID, TokenType.ACCOUNT_ACTIVATION))
         .thenReturn(Optional.of(tokenIssuedSecondsAgo(UserToken.RESEND_COOLDOWN_SECONDS + 5)));
-    when(verificationTokenIssuer.issue(CUSTOMER_ID, TokenType.ACCOUNT_ACTIVATION)).thenReturn(OTP);
+    when(verificationTokenIssuer.tryIssue(CUSTOMER_ID, TokenType.ACCOUNT_ACTIVATION))
+        .thenReturn(Optional.of(OTP));
 
     // when
     service.execute(CUSTOMER_EMAIL, TokenType.ACCOUNT_ACTIVATION);
 
     // then
-    verify(verificationTokenIssuer).issue(CUSTOMER_ID, TokenType.ACCOUNT_ACTIVATION);
+    verify(verificationTokenIssuer).tryIssue(CUSTOMER_ID, TokenType.ACCOUNT_ACTIVATION);
     verify(eventPublisher).publishEvent(any(OtpIssuedEvent.class));
   }
 
   @Test
-  @DisplayName("Should not publish the code when the daily limit has been reached")
-  void shouldNotPublishWhenDailyLimitIsReached() {
+  @DisplayName("Should complete silently without publishing when the daily limit has been reached")
+  void shouldCompleteSilentlyWhenDailyLimitIsReached() {
     // given
     when(customerRepository.findByEmail(CUSTOMER_EMAIL))
         .thenReturn(Optional.of(customer(UserStatus.ACTIVE)));
     when(userTokenRepository.findLatestByUserIdAndType(CUSTOMER_ID, TokenType.PASSWORD_RESET))
         .thenReturn(Optional.empty());
-    when(verificationTokenIssuer.issue(CUSTOMER_ID, TokenType.PASSWORD_RESET))
-        .thenThrow(new DailyTokenLimitExceededException());
+    when(verificationTokenIssuer.tryIssue(CUSTOMER_ID, TokenType.PASSWORD_RESET))
+        .thenReturn(Optional.empty());
 
-    // when / then
-    assertThatThrownBy(() -> service.execute(CUSTOMER_EMAIL, TokenType.PASSWORD_RESET))
-        .isInstanceOf(DailyTokenLimitExceededException.class);
+    // when
+    service.execute(CUSTOMER_EMAIL, TokenType.PASSWORD_RESET);
+
+    // then
     verifyNoInteractions(eventPublisher);
   }
 

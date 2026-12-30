@@ -7,8 +7,8 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * Tracks token issuance counts using Redis, leveraging atomic {@code INCR} plus a rolling
- * expiration to implement a 24-hour sliding-window rate limit without a cleanup job.
+ * Controla a contagem de emissões de tokens usando Redis, combinando {@code INCR} atômico e
+ * expiração móvel para implementar um limite de taxa em janela de 24 horas sem rotina de limpeza.
  */
 @Component
 public class RedisOtpIssuanceRateLimiterAdapter implements OtpIssuanceRateLimiterPort {
@@ -18,18 +18,18 @@ public class RedisOtpIssuanceRateLimiterAdapter implements OtpIssuanceRateLimite
   private final StringRedisTemplate redisTemplate;
 
   /**
-   * Creates the adapter with the Redis template used to store issuance counters.
+   * Cria o adaptador com o template Redis usado para armazenar os contadores de emissão.
    */
   public RedisOtpIssuanceRateLimiterAdapter(StringRedisTemplate redisTemplate) {
     this.redisTemplate = redisTemplate;
   }
 
   /**
-   * Increments the OTP issuance counter for a user and token type.
+   * Incrementa o contador de emissão de OTP para um usuário e tipo de token.
    *
-   * @param userId the account requesting the OTP
-   * @param type   the type of OTP being issued
-   * @return the updated issuance count
+   * @param userId conta que está solicitando o OTP
+   * @param type   tipo do OTP sendo emitido
+   * @return a contagem atualizada de emissões
    */
   @Override
   public long incrementAndGet(String userId, TokenType type) {

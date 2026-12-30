@@ -6,7 +6,7 @@ import java.util.Objects;
 import lombok.Getter;
 
 /**
- * Domain model representing a staff account.
+ * Modelo de domínio que representa uma conta de colaborador.
  */
 @Getter
 public class Staff extends UserAccount {
@@ -38,11 +38,10 @@ public class Staff extends UserAccount {
   }
 
   /**
-   * Creates a staff member on behalf of an administrator, in the pending activation state and
-   * without a password.
+   * Cria um colaborador em nome de um administrador, no estado de ativação pendente e sem senha.
    *
-   * <p>The staff member chooses a password later, when activating the account through
-   * {@link #activate(String)}.
+   * <p>O colaborador escolhe uma senha posteriormente, ao ativar a conta por meio de {@link
+   * #activate(String)}.
    */
   public static Staff createByAdmin(
       String name,
@@ -67,7 +66,7 @@ public class Staff extends UserAccount {
   }
 
   /**
-   * Reconstructs a staff member from persisted data.
+   * Reconstrói um colaborador a partir dos dados persistidos.
    */
   public static Staff reconstruct(
       String id,
@@ -101,16 +100,16 @@ public class Staff extends UserAccount {
   }
 
   /**
-   * Returns a copy of this staff member with the given password hash, transitioned to {@link
+   * Retorna uma cópia deste colaborador com o hash de senha fornecido e transição para {@link
    * UserStatus#ACTIVE}.
    *
-   * <p>Only an account in the pending activation state can be activated. The identifier, creation
-   * timestamp and profile data are preserved, and the update timestamp is refreshed.
+   * <p>Apenas uma conta em ativação pendente pode ser ativada. Identificador, timestamp de criação
+   * e dados de perfil são preservados, e o timestamp de atualização é renovado.
    *
-   * @param passwordHash the encoded password chosen by the staff member
-   * @return the activated staff member
-   * @throws NullPointerException if {@code passwordHash} is {@code null}
-   * @throws IllegalStateException if the account is not pending activation
+   * @param passwordHash senha codificada escolhida pelo colaborador
+   * @return o colaborador ativado
+   * @throws NullPointerException se {@code passwordHash} for {@code null}
+   * @throws IllegalStateException se a conta não estiver pendente de ativação
    */
   public Staff activate(String passwordHash) {
     Objects.requireNonNull(passwordHash, "Password hash must not be null");

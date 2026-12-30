@@ -1,16 +1,16 @@
 package br.com.leao.gabriel.omnibus.identity.application.usecase;
 
 /**
- * Use case for verifying a password reset code.
+ * Caso de uso para verificação de um código de redefinição de senha.
  */
 public interface VerifyPasswordResetUseCase {
 
   /**
-   * Verifies a password reset code and returns a reset token.
+   * Verifica um código de redefinição de senha e retorna um token de redefinição.
    *
-   * @param email the customer's email address
-   * @param code  the submitted verification code
-   * @return a password reset token
+   * @param email endereço de e-mail do cliente
+   * @param code  código de verificação informado
+   * @return um token de redefinição de senha
    */
   String execute(String email, String code);
 }

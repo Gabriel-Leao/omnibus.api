@@ -15,7 +15,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * Issues signed JWT access tokens using HMAC-SHA256.
+ * Emite tokens JWT assinados usando HMAC-SHA256.
  */
 @Component
 public class JwtJwtTokenIssuerAdapter implements JwtTokenIssuerPort {
@@ -25,11 +25,11 @@ public class JwtJwtTokenIssuerAdapter implements JwtTokenIssuerPort {
   private final long passwordResetExpirationMinutes;
 
   /**
-   * Creates the JWT token issuer with the configured signing properties.
+   * Cria o emissor de tokens JWT com as propriedades de assinatura configuradas.
    *
-   * @param secret                         the secret used to sign JWTs
-   * @param accessExpirationMinutes        the access token lifetime in minutes
-   * @param passwordResetExpirationMinutes the password reset token lifetime in minutes
+   * @param secret                         segredo usado para assinar os JWTs
+   * @param accessExpirationMinutes        tempo de vida do token de acesso em minutos
+   * @param passwordResetExpirationMinutes tempo de vida do token de redefinição de senha em minutos
    */
   public JwtJwtTokenIssuerAdapter(
       @Value("${jwt.secret}") String secret,
@@ -42,10 +42,10 @@ public class JwtJwtTokenIssuerAdapter implements JwtTokenIssuerPort {
   }
 
   /**
-   * Issues an access token for an authenticated principal.
+   * Emite um token de acesso para um principal autenticado.
    *
-   * @param principal the authenticated user's identity and authorities
-   * @return a signed access token
+   * @param principal identidade e authorities do usuário autenticado
+   * @return um token de acesso assinado
    */
   @Override
   public String issueAccessToken(AuthenticatedPrincipal principal) {
@@ -61,10 +61,10 @@ public class JwtJwtTokenIssuerAdapter implements JwtTokenIssuerPort {
   }
 
   /**
-   * Issues a short-lived token for password reset.
+   * Emite um token de curta duração para redefinição de senha.
    *
-   * @param userId the ID of the user authorised to reset their password
-   * @return a signed short-lived password reset token
+   * @param userId ID do usuário autorizado a redefinir a senha
+   * @return um token temporário assinado para redefinição de senha
    */
   @Override
   public String issuePasswordResetToken(String userId) {

@@ -6,13 +6,13 @@ import java.util.UUID;
 import org.mapstruct.Mapper;
 
 /**
- * Maps staff domain objects to and from JPA entities.
+ * Mapeia objetos de domínio de colaboradores para entidades JPA e vice-versa.
  */
 @Mapper(componentModel = "spring")
 public interface StaffPersistenceMapper {
 
   /**
-   * Maps a staff domain object to its JPA entity.
+   * Mapeia um objeto de domínio de colaborador para sua entidade JPA.
    */
   default StaffJpaEntity toEntity(Staff staff) {
     StaffJpaEntity entity = new StaffJpaEntity();
@@ -32,7 +32,7 @@ public interface StaffPersistenceMapper {
   }
 
   /**
-   * Maps a staff JPA entity to its domain object.
+   * Mapeia uma entidade JPA de colaborador para seu objeto de domínio.
    */
   default Staff toDomain(StaffJpaEntity entity) {
     return Staff.reconstruct(
@@ -51,18 +51,17 @@ public interface StaffPersistenceMapper {
   }
 
   /**
-   * Copies the mutable state of a staff domain object onto an entity that has already been loaded
-   * from the persistence context.
+   * Copia o estado mutável de um objeto de domínio de colaborador para uma entidade já carregada no
+   * contexto de persistência.
    *
-   * <p>Unlike {@link #toEntity(Staff)}, which builds a detached entity from scratch, this method
-   * changes the managed instance in place, so Hibernate issues a plain update. It deliberately
-   * leaves the identifier and the audit timestamps {@code createdAt} and {@code updatedAt}
-   * untouched, so that a copy built without them can never overwrite the stored values with {@code
-   * null}. {@code updatedAt} is refreshed by the entity's {@code @PreUpdate} callback.
+   * <p>Diferentemente de {@link #toEntity(Staff)}, que cria uma entidade destacada do zero, este
+   * método atualiza a instância gerenciada no lugar para que o Hibernate emita um {@code UPDATE}
+   * simples. O identificador e os timestamps de auditoria ({@code createdAt} e {@code updatedAt})
+   * são preservados intactos; {@code updatedAt} é renovado pelo callback {@code @PreUpdate}.
    *
-   * @param entity the managed entity to update
-   * @param staff  the domain object holding the new state
-   * @return the same entity instance, updated
+   * @param entity entidade gerenciada a ser atualizada
+   * @param staff  objeto de domínio contendo o novo estado
+   * @return a mesma instância da entidade, atualizada
    */
   default StaffJpaEntity updateEntity(StaffJpaEntity entity, Staff staff) {
     entity.setName(staff.getName());

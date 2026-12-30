@@ -8,28 +8,26 @@ import br.com.leao.gabriel.omnibus.identity.domain.model.StaffRole;
 import java.time.LocalDate;
 
 /**
- * Use case for registering a new staff account.
+ * Caso de uso para cadastro de uma nova conta de colaborador.
  */
 public interface RegisterStaffUseCase {
 
   /**
-   * Registers a staff member on behalf of an administrator and triggers the activation email.
+   * Cadastra um colaborador em nome de um administrador e dispara o e-mail de ativação.
    *
-   * <p>The account is created without a password, in the pending activation state. The staff member
-   * chooses a password later, through {@link ActivateStaffUseCase}.
+   * <p>A conta é criada sem senha, no estado de ativação pendente. O colaborador escolhe a própria
+   * senha depois, por meio de {@link ActivateStaffUseCase}.
    *
-   * @param name         the staff member's full name
-   * @param email        the staff member's email address
-   * @param role         the role granted to the staff member
-   * @param employeeCode the unique employee code
-   * @param department   the staff member's department, which may be {@code null}
-   * @param hiredAt      the date on which the staff member was hired
-   * @throws InvalidStaffEmailException when the email address does not contain the configured staff
-   *                                    email prefix
-   * @throws DuplicatedStaffEmailException when a staff member with the same email address already
-   *                                       exists
-   * @throws DuplicatedEmployeeCodeException when a staff member with the same employee code already
-   *                                         exists
+   * @param name         nome completo do colaborador
+   * @param email        endereço de e-mail do colaborador
+   * @param role         papel concedido ao colaborador
+   * @param employeeCode código único do funcionário
+   * @param department   departamento do colaborador, podendo ser {@code null}
+   * @param hiredAt      data de contratação do colaborador
+   * @throws InvalidStaffEmailException quando o e-mail não contém o prefixo corporativo
+   *                                    configurado
+   * @throws DuplicatedStaffEmailException quando já existe um colaborador com o mesmo e-mail
+   * @throws DuplicatedEmployeeCodeException quando já existe um colaborador com o mesmo código
    */
   void execute(
       String name,

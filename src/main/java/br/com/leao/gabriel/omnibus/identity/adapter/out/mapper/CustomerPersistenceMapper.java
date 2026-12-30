@@ -6,13 +6,13 @@ import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 
 /**
- * Maps customer domain objects to and from JPA entities.
+ * Mapeia objetos de domínio de clientes para entidades JPA e vice-versa.
  */
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface CustomerPersistenceMapper {
 
   /**
-   * Maps a customer domain object to its JPA entity.
+   * Mapeia um objeto de domínio de cliente para sua entidade JPA.
    */
   default CustomerJpaEntity toEntity(Customer customer) {
     CustomerJpaEntity entity = new CustomerJpaEntity();
@@ -35,7 +35,7 @@ public interface CustomerPersistenceMapper {
   }
 
   /**
-   * Maps a customer JPA entity to its domain object.
+   * Mapeia uma entidade JPA de cliente para seu objeto de domínio.
    */
   default Customer toDomain(CustomerJpaEntity entity) {
     return Customer.reconstruct(

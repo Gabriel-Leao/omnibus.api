@@ -1,7 +1,7 @@
 package br.com.leao.gabriel.omnibus.identity.domain.model;
 
 /**
- * Defines the roles available to staff members.
+ * Define os papéis disponíveis para colaboradores.
  */
 public enum StaffRole {
   VIEWER,

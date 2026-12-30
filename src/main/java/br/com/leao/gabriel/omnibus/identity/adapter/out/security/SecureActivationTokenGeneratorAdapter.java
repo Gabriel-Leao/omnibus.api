@@ -10,7 +10,7 @@ import java.util.HexFormat;
 import org.springframework.stereotype.Component;
 
 /**
- * Generates cryptographically secure activation tokens and hashes them using SHA-256.
+ * Gera tokens de ativação criptograficamente seguros e calcula seus hashes com SHA-256.
  */
 @Component
 public class SecureActivationTokenGeneratorAdapter implements ActivationTokenGeneratorPort {
@@ -20,9 +20,9 @@ public class SecureActivationTokenGeneratorAdapter implements ActivationTokenGen
   private final SecureRandom random = new SecureRandom();
 
   /**
-   * Generates a cryptographically secure activation token.
+   * Gera um token de ativação criptograficamente seguro.
    *
-   * @return the URL-safe Base64-encoded token
+   * @return o token codificado em Base64 seguro para URLs
    */
   @Override
   public String generateToken() {
@@ -33,10 +33,10 @@ public class SecureActivationTokenGeneratorAdapter implements ActivationTokenGen
   }
 
   /**
-   * Hashes an activation token using SHA-256.
+   * Calcula o hash SHA-256 de um token de ativação.
    *
-   * @param token the token to hash
-   * @return the hexadecimal SHA-256 hash
+   * @param token token a ser convertido em hash
+   * @return o hash SHA-256 em hexadecimal
    */
   @Override
   public String hash(String token) {

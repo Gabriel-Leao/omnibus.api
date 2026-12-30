@@ -5,9 +5,9 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 /**
- * Request payload for resending an OTP code with email.
+ * Payload de requisição para reenvio de um código OTP por e-mail.
  *
- * @param email the customer's email address
+ * @param email endereço de e-mail do cliente
  */
 @Schema(description = "Request to resend the account activation code")
 public record ResendActivationCodeRequest(

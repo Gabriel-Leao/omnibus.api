@@ -12,20 +12,21 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 /**
- * Sends emails using SMTP via {@link JavaMailSender}.
+ * Envia e-mails usando SMTP via {@link JavaMailSender}.
  *
- * <p>This replaces the old {@code EmailSenderPort}/{@code SmtpEmailSenderAdapter} pair. That port
- * lived in {@code identity} and its methods took {@code Customer}/{@code TokenType} as parameters,
- * which meant this class had to import identity's domain model just to implement it — the exact
- * coupling a separate {@code notification} module is meant to avoid. There's no port here any more
- * because nothing outside this module calls this class directly: {@code identity} only ever
- * publishes events, and {@code IdentityNotificationListener} — the sole caller — lives in this same
- * module. A port exists to invert a dependency across a module boundary; within one module, a plain
- * class is enough.
+ * <p>Substitui o antigo par {@code EmailSenderPort}/{@code SmtpEmailSenderAdapter}. Aquele port
+ * vivia em {@code identity} e seus métodos recebiam {@code Customer}/{@code TokenType}, obrigando
+ * esta classe a importar o modelo de domínio de {@code identity} apenas para implementá-lo —
+ * exatamente o acoplamento que um módulo {@code notification} separado existe para evitar. Não há
+ * mais port aqui porque nada fora deste módulo chama esta classe diretamente: {@code identity}
+ * apenas publica eventos, e {@code IdentityNotificationListener} — o único chamador — vive neste
+ * mesmo módulo. Um port existe para inverter uma dependência entre fronteiras de módulo; dentro de
+ * um único módulo, uma classe simples basta.
  *
- * <p>{@link Async @Async} because the listener that calls this runs after the publishing module's
- * transaction has already committed and returned its HTTP response — mail delivery must never block
- * that. A failed send is only logged, in keeping with the original best-effort behaviour.
+ * <p>Anotado com {@link Async @Async} porque o listener que o invoca executa após a transação do
+ * módulo publicador já ter sido confirmada e a resposta HTTP ter sido retornada — o envio de e-mail
+ * nunca deve bloquear esse fluxo. Falhas de envio são apenas registradas em log, mantendo o
+ * comportamento de melhor esforço.
  */
 @Component
 @RequiredArgsConstructor
@@ -40,13 +41,13 @@ public class EmailNotifier {
   private String senderAddress;
 
   /**
-   * Renders the named template with the given variables and sends the result as an HTML email.
+   * Renderiza o template indicado com as variáveis fornecidas e envia o resultado como e-mail HTML.
    *
-   * @param to           the recipient's email address
-   * @param subject      the email subject line
-   * @param templateName the template name, relative to {@code email/} — e.g.
+   * @param to           o endereço de e-mail do destinatário
+   * @param subject      o assunto do e-mail
+   * @param templateName o nome do template, relativo a {@code email/} — ex.:
    *                     {@code "identity/otp"}
-   * @param variables    the variables made available to the template
+   * @param variables    as variáveis disponibilizadas para o template
    */
   @Async
   public void send(String to, String subject, String templateName, Map<String, Object> variables) {

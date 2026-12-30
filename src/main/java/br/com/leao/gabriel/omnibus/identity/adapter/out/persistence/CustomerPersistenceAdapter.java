@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * Adapts customer persistence operations to the application's customer repository port.
+ * Adapta as operações de persistência de clientes ao port de repositório da aplicação.
  */
 @Component
 @RequiredArgsConstructor
@@ -21,7 +21,7 @@ public class CustomerPersistenceAdapter implements CustomerRepositoryPort {
   private final CustomerPersistenceMapper mapper;
 
   /**
-   * Persists a customer and returns the persisted domain object.
+   * Persiste um cliente e retorna o objeto de domínio persistido.
    */
   @Override
   public Customer save(Customer customer) {
@@ -31,7 +31,7 @@ public class CustomerPersistenceAdapter implements CustomerRepositoryPort {
   }
 
   /**
-   * Finds a customer by its identifier.
+   * Busca um cliente pelo identificador.
    */
   @Override
   public Optional<Customer> findById(UUID id) {
@@ -42,7 +42,7 @@ public class CustomerPersistenceAdapter implements CustomerRepositoryPort {
   }
 
   /**
-   * Finds a customer by email address.
+   * Busca um cliente pelo endereço de e-mail.
    */
   @Override
   public Optional<Customer> findByEmail(String email) {
@@ -53,7 +53,7 @@ public class CustomerPersistenceAdapter implements CustomerRepositoryPort {
   }
 
   /**
-   * Checks whether a customer exists with the given email.
+   * Verifica se existe um cliente com o e-mail informado.
    */
   @Override
   public boolean existsByEmail(String email) {

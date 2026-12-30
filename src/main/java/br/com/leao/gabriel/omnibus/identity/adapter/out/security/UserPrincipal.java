@@ -9,10 +9,10 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 /**
- * Spring Security representation of an authenticated account (either a {@code Customer} or a
- * {@code Staff}). This class exists solely to satisfy the {@link UserDetails} contract expected by
- * Spring Security's authentication mechanism and is intentionally confined to the
- * {@code adapter.out.security} package — the domain model never depends on it.
+ * Representação do Spring Security de uma conta autenticada ({@code Customer} ou {@code Staff}).
+ * Existe apenas para satisfazer o contrato {@link UserDetails} esperado pelo mecanismo de
+ * autenticação do Spring Security e é confinada ao pacote {@code adapter.out.security} — o modelo
+ * de domínio nunca depende dela.
  */
 public final class UserPrincipal implements UserDetails {
 
@@ -32,7 +32,7 @@ public final class UserPrincipal implements UserDetails {
   }
 
   /**
-   * Builds a principal representing an authenticated {@code Customer}.
+   * Constrói um principal representando um {@code Customer} autenticado.
    */
   public static UserPrincipal ofCustomer(
       String id, String email, String passwordHash, UserStatus status) {
@@ -40,7 +40,7 @@ public final class UserPrincipal implements UserDetails {
   }
 
   /**
-   * Builds a principal representing an authenticated {@code Staff} member.
+   * Constrói um principal representando um membro de {@code Staff} autenticado.
    */
   public static UserPrincipal ofStaff(
       String id, String email, String passwordHash, UserStatus status, String staffRole) {
@@ -48,9 +48,9 @@ public final class UserPrincipal implements UserDetails {
   }
 
   /**
-   * Returns the authorities granted to the authenticated account.
+   * Retorna as authorities concedidas à conta autenticada.
    *
-   * @return the granted authorities
+   * @return as authorities concedidas
    */
   @Override
   public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -58,9 +58,9 @@ public final class UserPrincipal implements UserDetails {
   }
 
   /**
-   * Returns the password hash associated with the account.
+   * Retorna o hash de senha associado à conta.
    *
-   * @return the password hash
+   * @return o hash de senha
    */
   @Override
   public String getPassword() {
@@ -68,9 +68,9 @@ public final class UserPrincipal implements UserDetails {
   }
 
   /**
-   * Returns the account email used as the username.
+   * Retorna o e-mail da conta usado como nome de usuário.
    *
-   * @return the account email
+   * @return o e-mail da conta
    */
   @Override
   public String getUsername() {
@@ -78,11 +78,11 @@ public final class UserPrincipal implements UserDetails {
   }
 
   /**
-   * Indicates whether the account is not locked.
+   * Indica se a conta não está bloqueada.
    *
-   * <p>An account counts as locked when it has been suspended or banned.
+   * <p>Uma conta é considerada bloqueada quando está suspensa ou banida.
    *
-   * @return {@code false} when the account is suspended or banned, otherwise {@code true}
+   * @return {@code false} quando a conta estiver suspensa ou banida, caso contrário {@code true}
    */
   @Override
   public boolean isAccountNonLocked() {
@@ -90,12 +90,12 @@ public final class UserPrincipal implements UserDetails {
   }
 
   /**
-   * Indicates whether the account is enabled.
+   * Indica se a conta está habilitada.
    *
-   * <p>Only active accounts are enabled. An account that is still pending activation, pending
-   * deletion, suspended or banned is not.
+   * <p>Apenas contas ativas estão habilitadas. Contas pendentes de ativação, pendentes de exclusão,
+   * suspensas ou banidas não estão.
    *
-   * @return {@code true} when the account status is active
+   * @return {@code true} quando o status da conta for ativo
    */
   @Override
   public boolean isEnabled() {
@@ -103,9 +103,9 @@ public final class UserPrincipal implements UserDetails {
   }
 
   /**
-   * Indicates whether the account has not expired.
+   * Indica se a conta não está expirada.
    *
-   * @return {@code true} because account expiration is not modelled here
+   * @return {@code true} pois expiração de conta não é modelada aqui
    */
   @Override
   public boolean isAccountNonExpired() {
@@ -113,9 +113,9 @@ public final class UserPrincipal implements UserDetails {
   }
 
   /**
-   * Indicates whether the credentials have not expired.
+   * Indica se as credenciais não estão expiradas.
    *
-   * @return {@code true} because credential expiration is not modelled here
+   * @return {@code true} pois expiração de credenciais não é modelada aqui
    */
   @Override
   public boolean isCredentialsNonExpired() {

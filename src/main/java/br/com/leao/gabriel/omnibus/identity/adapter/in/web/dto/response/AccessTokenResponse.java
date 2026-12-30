@@ -3,9 +3,9 @@ package br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.response;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Response payload carrying a signed JWT access token.
+ * Payload de resposta contendo um token de acesso JWT assinado.
  *
- * @param accessToken the signed access token
+ * @param accessToken token de acesso assinado
  */
 @Schema(description = "JWT access token")
 public record AccessTokenResponse(

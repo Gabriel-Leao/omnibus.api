@@ -9,7 +9,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Validates that a birth date meets a minimum age requirement.
+ * Valida se uma data de nascimento atende ao requisito de idade mínima.
  */
 @Documented
 @Constraint(validatedBy = MinimumAgeValidator.class)
@@ -18,22 +18,22 @@ import java.lang.annotation.Target;
 public @interface MinimumAge {
 
   /**
-   * Returns the minimum age required by the validation.
+   * Retorna a idade mínima exigida pela validação.
    */
   int value() default 18;
 
   /**
-   * Returns the default validation message.
+   * Retorna a mensagem padrão de validação.
    */
   String message() default "User must be at least {value} years old";
 
   /**
-   * Returns the validation groups.
+   * Retorna os grupos de validação.
    */
   Class<?>[] groups() default {};
 
   /**
-   * Returns the validation payload types.
+   * Retorna os tipos de payload de validação.
    */
   Class<? extends Payload>[] payload() default {};
 }

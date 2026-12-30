@@ -5,38 +5,38 @@ import br.com.leao.gabriel.omnibus.identity.domain.model.UserToken;
 import java.util.Optional;
 
 /**
- * Output port for persisting and retrieving {@link UserToken} instances.
+ * Port de saída para persistência e recuperação de instâncias de {@link UserToken}.
  */
 public interface UserTokenRepositoryPort {
 
   /**
-   * Saves a user token.
+   * Salva um token de usuário.
    *
-   * @param token the token to persist
-   * @return the persisted token
+   * @param token token a ser persistido
+   * @return o token persistido
    */
   UserToken save(UserToken token);
 
   /**
-   * Finds the most recent token for the given user and type, regardless of state.
+   * Busca o token mais recente para o usuário e tipo informados, independentemente do status.
    */
   Optional<UserToken> findLatestByUserIdAndType(String userId, TokenType type);
 
   /**
-   * Flushes pending token persistence operations.
+   * Executa o flush das operações pendentes de persistência de tokens.
    */
   void flush();
 
   /**
-   * Finds the active token for a user.
+   * Busca o token ativo de um usuário.
    *
-   * @param userId the user's identifier
-   * @return the active token, if one exists
+   * @param userId identificador do usuário
+   * @return o token ativo, se existir
    */
   Optional<UserToken> findActiveByUserId(String userId);
 
   /**
-   * Finds a non-expired, unused token by its hash and type.
+   * Busca um token não expirado e não utilizado pelo hash e tipo.
    */
   Optional<UserToken> findActiveByTokenHash(String tokenHash, TokenType type);
 }

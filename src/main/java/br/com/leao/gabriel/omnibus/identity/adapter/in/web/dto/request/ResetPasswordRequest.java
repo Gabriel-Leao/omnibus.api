@@ -7,10 +7,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Request payload for completing a password reset.
+ * Payload de requisição para concluir uma redefinição de senha.
  *
- * @param password        the new password
- * @param confirmPassword the password confirmation
+ * @param password        nova senha
+ * @param confirmPassword confirmação da nova senha
  */
 @PasswordMatches
 @Schema(description = "New password and confirmation")

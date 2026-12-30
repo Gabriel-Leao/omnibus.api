@@ -8,15 +8,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Configures the OpenAPI specification exposed by the application.
+ * Configura a especificação OpenAPI exposta pela aplicação.
  */
 @Configuration
 public class OpenApiConfig {
 
   /**
-   * Declares API metadata and the Bearer JWT scheme used by protected endpoints.
+   * Declara os metadados da API e o esquema Bearer JWT usado pelos endpoints protegidos.
    *
-   * @return the application's OpenAPI definition
+   * @return a definição OpenAPI da aplicação
    */
   @Bean
   public OpenAPI omnibusOpenApi() {

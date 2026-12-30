@@ -1,14 +1,14 @@
 package br.com.leao.gabriel.omnibus.kernel.adapter.domain.exception;
 
 /**
- * Base exception for domain business rule violations.
+ * Exceção base para violações de regras de negócio do domínio.
  */
 public abstract class BusinessRuleViolationException extends DomainException {
 
   /**
-   * Creates the exception with the given message.
+   * Cria a exceção com a mensagem fornecida.
    *
-   * @param message the detail message describing the error
+   * @param message mensagem detalhada descrevendo o erro
    */
   protected BusinessRuleViolationException(String message) {
     super(message);

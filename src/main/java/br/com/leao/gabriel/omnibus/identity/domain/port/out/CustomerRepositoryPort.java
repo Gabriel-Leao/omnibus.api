@@ -5,27 +5,27 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Output port for customer persistence operations.
+ * Port de saída para operações de persistência de clientes.
  */
 public interface CustomerRepositoryPort {
 
   /**
-   * Saves a customer.
+   * Salva um cliente.
    */
   Customer save(Customer customer);
 
   /**
-   * Finds a customer by identifier.
+   * Busca um cliente pelo identificador.
    */
   Optional<Customer> findById(UUID id);
 
   /**
-   * Finds a customer by email address.
+   * Busca um cliente pelo endereço de e-mail.
    */
   Optional<Customer> findByEmail(String email);
 
   /**
-   * Checks whether a customer exists with the given email.
+   * Verifica se existe um cliente com o e-mail informado.
    */
   boolean existsByEmail(String email);
 }

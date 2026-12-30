@@ -8,31 +8,30 @@ import org.thymeleaf.templatemode.TemplateMode;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 
 /**
- * Configures a standalone Thymeleaf {@link TemplateEngine} dedicated to rendering email bodies.
+ * Configura um {@link TemplateEngine} Thymeleaf dedicado à renderização de corpos de e-mail.
  *
- * <p>A dedicated engine, rather than the autoconfigured web view engine, keeps email rendering
- * independent of any Spring MVC view-resolution behaviour, since these templates are never served
- * as web pages.
+ * <p>Um engine dedicado, em vez do engine autoconfigurado para views web, mantém a renderização de
+ * e-mails independente de qualquer comportamento de resolução de views do Spring MVC, já que esses
+ * templates nunca são servidos como páginas web.
  *
- * <p>The engine's default dialect is explicitly replaced with {@link SpringStandardDialect} so
- * that expressions (e.g. {@code ${name}}) are evaluated with SpringEL rather than OGNL. The plain
- * {@code StandardDialect} used by a default {@link TemplateEngine} requires the {@code ognl}
- * library, which is not on the classpath here; {@code SpringStandardDialect} relies on SpringEL
- * instead, which ships with {@code spring-core}.
+ * <p>O dialeto padrão do engine é substituído explicitamente por {@link SpringStandardDialect} para
+ * que expressões (ex.: {@code ${name}}) sejam avaliadas com SpringEL em vez de OGNL. O {@code
+ * StandardDialect} comum usado por padrão exige a biblioteca {@code ognl}, que não está no
+ * classpath; o {@code SpringStandardDialect} usa SpringEL, que já vem no {@code spring-core}.
  */
 @Configuration
 class ThymeleafEmailConfig {
 
   /**
-   * Builds the {@link TemplateEngine} used to render templates under
+   * Constrói o {@link TemplateEngine} usado para renderizar os templates em
    * {@code src/main/resources/notification/templates/email/}.
    *
-   * <p>Templates that are specific to a given module's emails live in their own subfolder — e.g.
-   * {@code email/identity/otp.html} — so that as other modules start sending notifications, their
-   * templates don't collide with identity's. {@code email/layout.html} stays at the shared root
-   * since it's generic chrome, not owned by any one module.
+   * <p>Templates específicos de um módulo ficam em sua própria subpasta — ex.:
+   * {@code email/identity/otp.html} — para que, quando outros módulos passarem a enviar e-mails,
+   * seus templates não colidam com os de {@code identity}. O arquivo {@code email/layout.html}
+   * permanece na raiz compartilhada por ser estrutura genérica, sem dono único.
    *
-   * @return the configured template engine
+   * @return o template engine configurado
    */
   @Bean
   TemplateEngine emailTemplateEngine() {

@@ -3,9 +3,9 @@ package br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.response;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Generic registration confirmation, deliberately uninformative about account existence.
+ * Confirmação genérica de cadastro, deliberadamente vaga sobre a existência da conta.
  *
- * @param message the generic confirmation message
+ * @param message mensagem genérica de confirmação
  */
 @Schema(description = "Generic confirmation for a request that sends an email")
 public record CustomerRegistrationResponse(
@@ -15,9 +15,9 @@ public record CustomerRegistrationResponse(
         String message) {
 
   /**
-   * Creates the standard successful registration response.
+   * Cria a resposta padrão de cadastro bem-sucedido.
    *
-   * @return a successful registration response
+   * @return resposta padrão de confirmação
    */
   public static CustomerRegistrationResponse standard() {
     return new CustomerRegistrationResponse(

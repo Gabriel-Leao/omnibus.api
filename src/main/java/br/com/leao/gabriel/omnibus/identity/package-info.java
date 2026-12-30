@@ -1,13 +1,13 @@
 /**
- * Identity module: accounts and everything needed to prove who is acting.
+ * Módulo de identidade: contas e tudo o que é necessário para comprovar quem está atuando.
  *
- * <p>It covers customer and staff accounts, registration, activation, authentication, password
- * reset, and the verification tokens behind them. The module is organised hexagonally: {@code
- * domain} holds the model and the ports, {@code application} the use cases and services, and {@code
- * adapter} the web, persistence and security implementations.
+ * <p>Cobre contas de clientes e colaboradores, cadastro, ativação, autenticação, redefinição de
+ * senha e os tokens de verificação correspondentes. O módulo é organizado hexagonalmente: {@code
+ * domain} concentra o modelo e os ports, {@code application} os casos de uso e serviços, e {@code
+ * adapter} as implementações web, de persistência e de segurança.
  *
- * <p>Other modules interact with identity only through the events in {@code identity.event}, which
- * is exposed as a named interface.
+ * <p>Outros módulos interagem com {@code identity} apenas por meio dos eventos em {@code
+ * identity.event}, exposto como uma interface nomeada.
  */
 @org.springframework.modulith.ApplicationModule
 package br.com.leao.gabriel.omnibus.identity;

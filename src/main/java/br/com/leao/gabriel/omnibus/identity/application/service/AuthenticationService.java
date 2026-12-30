@@ -14,15 +14,19 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * Handles credential validation and access token issuance for both customer and staff accounts.
+ * Trata a validação de credenciais e a emissão de tokens de acesso para contas de clientes e
+ * colaboradores.
  *
- * <p>Account type is not known in advance by the caller: this service looks up the email across
- * both {@link CustomerRepositoryPort} and {@link StaffRepositoryPort} to determine which kind of
- * account is authenticating.
+ * <p>O tipo de conta não é conhecido previamente pelo chamador: este serviço busca o e-mail em
+ * {@link CustomerRepositoryPort} e em {@link StaffRepositoryPort} para identificar qual tipo de
+ * conta está autenticando.
  */
 @Service
 @RequiredArgsConstructor
 public class AuthenticationService implements LoginUseCase {
+
+  static final String DUMMY_PASSWORD_HASH =
+      "$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5E2p3n0q9n0q9n0q9n0q9n0q9n0q9";
 
   private final CustomerRepositoryPort customerRepository;
   private final StaffRepositoryPort staffRepository;
@@ -31,12 +35,13 @@ public class AuthenticationService implements LoginUseCase {
   private final AuthenticatedPrincipalFactory authenticatedPrincipalFactory;
 
   /**
-   * Authenticates a customer or staff account and issues an access token.
+   * Autentica uma conta de cliente ou colaborador e emite um token de acesso.
    *
-   * @param email       the user's email address
-   * @param rawPassword the submitted plain-text password
-   * @return a signed access token
-   * @throws InvalidCredentialsException when credentials are invalid or the account is not active
+   * @param email       endereço de e-mail do usuário
+   * @param rawPassword senha em texto claro informada
+   * @return um token de acesso assinado
+   * @throws InvalidCredentialsException quando as credenciais são inválidas ou a conta não está
+   *                                     ativa
    */
   @Override
   public String execute(String email, String rawPassword) {
@@ -50,6 +55,7 @@ public class AuthenticationService implements LoginUseCase {
       return authenticateStaff(staff.get(), rawPassword);
     }
 
+    passwordEncoder.matches(rawPassword, DUMMY_PASSWORD_HASH);
     throw new InvalidCredentialsException();
   }
 
@@ -64,8 +70,9 @@ public class AuthenticationService implements LoginUseCase {
   }
 
   private void validateCredentials(String rawPassword, String passwordHash, UserStatus status) {
-    boolean passwordMatches = passwordEncoder.matches(rawPassword, passwordHash);
-    boolean accountIsUsable = status == UserStatus.ACTIVE;
+    String hashToCheck = passwordHash != null ? passwordHash : DUMMY_PASSWORD_HASH;
+    boolean passwordMatches = passwordEncoder.matches(rawPassword, hashToCheck);
+    boolean accountIsUsable = status == UserStatus.ACTIVE && passwordHash != null;
     if (!passwordMatches || !accountIsUsable) {
       throw new InvalidCredentialsException();
     }

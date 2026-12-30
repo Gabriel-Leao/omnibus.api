@@ -12,23 +12,23 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Adds a unique trace identifier to each HTTP request.
+ * Adiciona um identificador único de rastreamento a cada requisição HTTP.
  */
 @Component
 public class TraceIdFilter extends OncePerRequestFilter {
 
   /**
-   * MDC key used to store the request trace identifier.
+   * Chave MDC usada para armazenar o identificador de rastreamento da requisição.
    */
   public static final String TRACE_ID_MDC_KEY = "traceId";
 
   /**
-   * HTTP header used to expose the request trace identifier.
+   * Cabeçalho HTTP usado para expor o identificador de rastreamento da requisição.
    */
   public static final String TRACE_ID_HEADER = "X-Trace-Id";
 
   /**
-   * Processes an HTTP request while adding and clearing its trace identifier.
+   * Processa uma requisição HTTP adicionando e limpando seu identificador de rastreamento.
    */
   @Override
   protected void doFilterInternal(

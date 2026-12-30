@@ -7,10 +7,11 @@ import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
 /**
- * Renders email bodies from the Thymeleaf templates stored under {@code notification/templates/}.
+ * Renderiza corpos de e-mail a partir dos templates Thymeleaf armazenados em {@code
+ * notification/templates/}.
  *
- * <p>This is a small infrastructure helper local to {@link EmailNotifier}: it has no knowledge of
- * any module's domain and exists purely to keep HTML markup out of that class.
+ * <p>É um helper de infraestrutura local a {@link EmailNotifier}: não conhece o domínio de nenhum
+ * módulo e existe apenas para manter a marcação HTML fora daquela classe.
  */
 @Component
 @RequiredArgsConstructor
@@ -19,12 +20,13 @@ class EmailTemplateRenderer {
   private final TemplateEngine emailTemplateEngine;
 
   /**
-   * Renders the named email template with the supplied variables.
+   * Renderiza o template de e-mail indicado com as variáveis fornecidas.
    *
-   * @param templateName the template name, relative to {@code email/} and without the
-   *                     {@code .html} suffix — e.g. {@code "identity/otp"}
-   * @param variables    the variables made available to the template; a value may be {@code null}
-   * @return the rendered HTML document
+   * @param templateName o nome do template, relativo a {@code email/} e sem o sufixo {@code .html}
+   *                     — ex.: {@code "identity/otp"}
+   * @param variables    as variáveis disponibilizadas para o template; valores podem ser
+   *                     {@code null}
+   * @return o documento HTML renderizado
    */
   String render(String templateName, Map<String, Object> variables) {
     Context context = new Context();

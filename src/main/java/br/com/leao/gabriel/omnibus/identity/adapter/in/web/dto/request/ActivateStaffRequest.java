@@ -7,14 +7,14 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Represents and validates the data required to activate a staff account.
+ * Representa e valida os dados necessários para ativar uma conta de colaborador.
  *
- * <p>The staff member chooses their own password at this step, because an administrator creates the
- * account without one. The confirmation is checked by {@link PasswordMatches}.
+ * <p>O colaborador escolhe a própria senha nesta etapa, pois o administrador cria a conta sem
+ * senha. A confirmação é verificada por {@link PasswordMatches}.
  *
- * @param token           the plain-text activation token received in the email link
- * @param password        the password chosen by the staff member
- * @param confirmPassword the password confirmation, which must equal {@code password}
+ * @param token           token de ativação em texto claro recebido no link do e-mail
+ * @param password        senha escolhida pelo colaborador
+ * @param confirmPassword confirmação da senha, que deve ser igual a {@code password}
  */
 @PasswordMatches
 @Schema(description = "Data required to activate a staff account")

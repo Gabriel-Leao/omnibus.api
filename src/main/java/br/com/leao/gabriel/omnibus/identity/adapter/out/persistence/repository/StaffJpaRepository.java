@@ -6,22 +6,22 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
- * Spring Data repository for staff persistence.
+ * Repositório Spring Data para persistência de colaboradores.
  */
 public interface StaffJpaRepository extends JpaRepository<StaffJpaEntity, UUID> {
 
   /**
-   * Finds a staff entity by email address.
+   * Busca uma entidade de colaborador pelo endereço de e-mail.
    */
   Optional<StaffJpaEntity> findByEmail(String email);
 
   /**
-   * Checks whether a staff entity exists with the given email.
+   * Verifica se existe uma entidade de colaborador com o e-mail informado.
    */
   boolean existsByEmail(String email);
 
   /**
-   * Checks whether a staff entity exists with the given employee code.
+   * Verifica se existe uma entidade de colaborador com o código de funcionário informado.
    */
   boolean existsByEmployeeCode(String employeeCode);
 }

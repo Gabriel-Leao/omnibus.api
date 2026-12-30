@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * JPA entity mapping {@code user_tokens}, storing single-use verification codes.
+ * Entidade JPA que mapeia {@code user_tokens}, armazenando códigos de verificação de uso único.
  */
 @Entity
 @Getter
@@ -38,7 +38,7 @@ public class UserTokenJpaEntity {
   @Column(name = "user_id", nullable = false)
   private UUID userId;
 
-  @Column(name = "token_hash", nullable = false, unique = true)
+  @Column(name = "token_hash", nullable = false)
   private String tokenHash;
 
   @Enumerated(EnumType.STRING)
@@ -68,7 +68,7 @@ public class UserTokenJpaEntity {
   private Instant revokedAt;
 
   /**
-   * Initialises persistence timestamps when a token is first created.
+   * Inicializa os timestamps de persistência quando um token é criado pela primeira vez.
    */
   @PrePersist
   protected void onCreate() {

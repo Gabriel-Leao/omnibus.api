@@ -13,29 +13,28 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 /**
- * Spring Data JPA repository for {@link UserTokenJpaEntity}.
+ * Repositório Spring Data JPA para {@link UserTokenJpaEntity}.
  */
 public interface UserTokenJpaRepository extends JpaRepository<UserTokenJpaEntity, Long> {
 
   /**
-   * Finds the most recently created token for a user and token type, regardless of its status.
+   * Busca o token criado mais recentemente para um usuário e tipo, independentemente do status.
    *
-   * <p>The query is derived by Spring Data from the method name. Results are ordered by creation
-   * time, newest first, and only the first row is returned.
+   * <p>A query é derivada pelo Spring Data a partir do nome do método. Os resultados são ordenados
+   * por data de criação decrescente e apenas a primeira linha é retornada.
    *
-   * @param userId    the identifier of the user that owns the token
-   * @param tokenType the purpose the token was issued for
-   * @return the latest matching token, if one exists
+   * @param userId    identificador do usuário titular do token
+   * @param tokenType finalidade para a qual o token foi emitido
+   * @return o token correspondente mais recente, se existir
    */
   Optional<UserTokenJpaEntity> findFirstByUserIdAndTokenTypeOrderByCreatedAtDesc(
       UUID userId, TokenType tokenType);
 
   /**
-   * Finds the currently active token for a user, taking a pessimistic write lock on the row.
+   * Busca o token atualmente ativo de um usuário aplicando trava pessimista de escrita na linha.
    *
-   * <p>The lock forces concurrent issuance requests for the same user (e.g. a double-submitted
-   * resend) to serialise instead of racing to revoke/insert around the
-   * {@code ux_user_token_one_active} partial unique index.
+   * <p>A trava força requisições concorrentes de emissão para o mesmo usuário (ex.: duplo envio) a
+   * se serializarem em vez de disputarem o índice único parcial {@code ux_user_token_one_active}.
    */
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("SELECT t FROM UserTokenJpaEntity t WHERE t.userId = :userId AND t.tokenStatus = :status")
@@ -43,21 +42,20 @@ public interface UserTokenJpaRepository extends JpaRepository<UserTokenJpaEntity
       @Param("userId") UUID userId, @Param("status") TokenStatus status);
 
   /**
-   * Finds the active token with the given hash and type.
+   * Busca o token ativo com o hash e tipo informados.
    *
-   * <p>A token is active when it has not been revoked, has not been used, and expires after the
-   * supplied instant. The comparison instant is a parameter, rather than the database clock, so
-   * that callers decide what "now" means and tests stay deterministic.
+   * <p>Um token está ativo quando não foi revogado, não foi utilizado e expira após o instante
+   * fornecido. O instante de comparação é passado como parâmetro, em vez do relógio do banco,
+   * deixando o comportamento determinístico em testes.
    *
-   * <p>The query returns at most one row only if the hash identifies a single token. That holds for
-   * the 256-bit random activation tokens, whose hashes are effectively unique, but not for
-   * six-digit one-time codes, which can repeat across users. Callers must therefore query with a
-   * token type whose credentials carry that guarantee.
+   * <p>A consulta retorna no máximo uma linha apenas quando o hash identifica um único token — o
+   * que vale para tokens aleatórios de ativação de 256 bits, mas não para códigos numéricos de seis
+   * dígitos, que podem colidir entre usuários.
    *
-   * @param hash the hash of the plain-text token
-   * @param type the purpose the token must have been issued for
-   * @param now  the instant against which expiration is evaluated
-   * @return the active token, if one matches
+   * @param hash hash do token em texto claro
+   * @param type finalidade para a qual o token foi emitido
+   * @param now  instante usado para avaliar a expiração
+   * @return o token ativo correspondente, se existir
    */
   @Query(
       """

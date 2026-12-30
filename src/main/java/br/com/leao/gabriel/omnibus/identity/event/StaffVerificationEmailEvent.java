@@ -1,25 +1,25 @@
 package br.com.leao.gabriel.omnibus.identity.event;
 
 /**
- * Published when an administrator has created a staff account and the new staff member must confirm
- * it by following an activation link.
+ * Publicado quando um administrador cria uma conta de colaborador e o novo usuário precisa
+ * confirmá-la por meio de um link de ativação.
  *
- * <p>The event carries the plain-text activation token rather than a ready-made URL. Identity does
- * not know where the front end is hosted or which route handles activation; the notification module
- * owns that decision and builds the link itself.
+ * <p>O evento carrega o token de ativação em texto claro, e não uma URL pronta. O módulo {@code
+ * identity} não sabe onde o front-end está hospedado nem qual rota trata a ativação; o módulo
+ * {@code notification} é responsável por montar o link.
  *
- * <p>As with {@link OtpIssuedEvent}, {@code subject} and {@code tag} are already resolved to plain
- * strings, so listeners outside this module never need to know {@code TokenType} exists.
+ * <p>Assim como em {@link OtpIssuedEvent}, {@code subject} e {@code tag} já chegam resolvidos como
+ * strings simples, para que listeners fora deste módulo nunca precisem conhecer {@code TokenType}.
  *
- * <p>Only the hash of the token is stored in the {@code user_tokens} table. Spring Modulith's event
- * publication registry, however, serialises published events into the {@code event_publication}
- * table, so the plain-text value is also kept there for as long as that row is retained.
+ * <p>Apenas o hash do token é persistido na tabela {@code user_tokens}. No entanto, o registro de
+ * publicação de eventos do Spring Modulith serializa os eventos publicados na tabela {@code
+ * event_publication}, mantendo o valor em texto claro enquanto essa linha existir.
  *
- * @param email   the staff member's email address
- * @param name    the staff member's display name
- * @param token   the plain-text activation token to embed in the activation link
- * @param subject the email subject line for this activation
- * @param tag     a short label identifying the purpose of the email, shown in its body
+ * @param email   endereço de e-mail do colaborador
+ * @param name    nome de exibição do colaborador
+ * @param token   token de ativação em texto claro a ser incluído no link
+ * @param subject assunto do e-mail de ativação
+ * @param tag     rótulo curto identificando a finalidade do e-mail, exibido no corpo
  */
 public record StaffVerificationEmailEvent(
     String email, String name, String token, String subject, String tag) {}

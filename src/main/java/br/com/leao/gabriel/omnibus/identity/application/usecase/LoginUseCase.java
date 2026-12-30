@@ -3,18 +3,18 @@ package br.com.leao.gabriel.omnibus.identity.application.usecase;
 import br.com.leao.gabriel.omnibus.identity.domain.exception.InvalidCredentialsException;
 
 /**
- * Use case for authenticating a user with email and password credentials.
+ * Caso de uso para autenticação de um usuário com credenciais de e-mail e senha.
  */
 public interface LoginUseCase {
 
   /**
-   * Authenticates a user and issues an access token upon success.
+   * Autentica um usuário e emite um token de acesso em caso de sucesso.
    *
-   * @param email       the user's email
-   * @param rawPassword the user's plain-text password, as submitted
-   * @return a signed access token
-   * @throws InvalidCredentialsException if the email/password combination is invalid, or the
-   *                                     account is not in a login able state
+   * @param email       e-mail do usuário
+   * @param rawPassword senha em texto claro enviada pelo usuário
+   * @return um token de acesso assinado
+   * @throws InvalidCredentialsException se a combinação e-mail/senha for inválida ou a conta não
+   *                                     estiver apta para login
    */
   String execute(String email, String rawPassword);
 }

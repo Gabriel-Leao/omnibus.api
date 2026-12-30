@@ -3,26 +3,26 @@ package br.com.leao.gabriel.omnibus.identity.domain.port.out;
 import br.com.leao.gabriel.omnibus.identity.domain.model.AuthenticatedPrincipal;
 
 /**
- * Output port for issuing an access token for an authenticated principal.
+ * Port de saída para emissão de tokens de acesso para um principal autenticado.
  *
- * <p>The domain only knows that a token can be issued — it has no knowledge of the concrete
- * token format (JWT, opaque, etc.) or the signing mechanism used.
+ * <p>O domínio sabe apenas que um token pode ser emitido — não conhece o formato concreto (JWT,
+ * opaco, etc.) nem o mecanismo de assinatura utilizado.
  */
 public interface JwtTokenIssuerPort {
 
   /**
-   * Issues a signed access token representing the given authenticated principal.
+   * Emite um token de acesso assinado representando o principal autenticado informado.
    *
-   * @param principal the authenticated user's identity and authorities
-   * @return a signed, time-bound access token
+   * @param principal identidade e authorities do usuário autenticado
+   * @return um token de acesso assinado e com validade limitada
    */
   String issueAccessToken(AuthenticatedPrincipal principal);
 
   /**
-   * Issues a short-lived token authorising a password reset for the given user.
+   * Emite um token de curta duração autorizando a redefinição de senha do usuário informado.
    *
-   * @param userId the ID of the user authorised to reset their password
-   * @return a signed, time-bound password reset token
+   * @param userId ID do usuário autorizado a redefinir sua senha
+   * @return um token de redefinição de senha assinado e com validade limitada
    */
   String issuePasswordResetToken(String userId);
 }

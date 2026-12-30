@@ -1,14 +1,14 @@
 package br.com.leao.gabriel.omnibus.kernel.adapter.domain.exception;
 
 /**
- * Base exception for forbidden domain operations.
+ * Exceção base para operações de domínio proibidas.
  */
 public abstract class ForbiddenException extends DomainException {
 
   /**
-   * Creates the exception with the given message.
+   * Cria a exceção com a mensagem fornecida.
    *
-   * @param message the detail message describing the error
+   * @param message mensagem detalhada descrevendo o erro
    */
   protected ForbiddenException(String message) {
     super(message);

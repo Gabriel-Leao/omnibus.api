@@ -175,6 +175,33 @@ class VerificationTokenIssuerTest {
   }
 
   @Test
+  @DisplayName("Should return empty without throwing or saving when tryIssue hits the daily limit")
+  void shouldReturnEmptyWhenTryIssueHitsDailyLimit() {
+    // given
+    when(rateLimiter.incrementAndGet(CUSTOMER_ID, TokenType.PASSWORD_RESET)).thenReturn(4L);
+
+    // when
+    Optional<String> code = issuer.tryIssue(CUSTOMER_ID, TokenType.PASSWORD_RESET);
+
+    // then
+    assertThat(code).isEmpty();
+    verifyNoInteractions(otpGenerator, activationTokenGenerator, userTokenRepository);
+  }
+
+  @Test
+  @DisplayName("Should return the generated code when tryIssue is within the daily limit")
+  void shouldReturnCodeWhenTryIssueWithinDailyLimit() {
+    // given
+    givenOtpIssuance(TokenType.PASSWORD_RESET, 1L);
+
+    // when
+    Optional<String> code = issuer.tryIssue(CUSTOMER_ID, TokenType.PASSWORD_RESET);
+
+    // then
+    assertThat(code).contains(CODE);
+  }
+
+  @Test
   @DisplayName("Should apply the same daily limit to staff activation tokens")
   void shouldApplyDailyLimitToStaffActivationToken() {
     // given

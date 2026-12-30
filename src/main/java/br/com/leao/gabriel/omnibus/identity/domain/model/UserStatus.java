@@ -1,7 +1,7 @@
 package br.com.leao.gabriel.omnibus.identity.domain.model;
 
 /**
- * Defines the lifecycle statuses of user accounts.
+ * Define os status do ciclo de vida das contas de usuário.
  */
 public enum UserStatus {
   ACTIVE,

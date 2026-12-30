@@ -10,7 +10,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * JPA entity representing the customer profile.
+ * Entidade JPA que representa o perfil de cliente.
  */
 @Getter
 @Setter

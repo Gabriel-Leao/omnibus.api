@@ -6,21 +6,22 @@ import java.util.Objects;
 import lombok.Getter;
 
 /**
- * A single-use, time-bound verification code, identified only by the hash of its plain value.
+ * Código de verificação de uso único e validade limitada, identificado apenas pelo hash do seu
+ * valor em texto claro.
  *
- * <p>Tokens can be used for account activation, password reset, email change, or other
- * verification purposes.
+ * <p>Tokens podem ser usados para ativação de conta, redefinição de senha, alteração de e-mail ou
+ * outras finalidades de verificação.
  */
 @Getter
 public class UserToken {
 
   /**
-   * Maximum number of verification attempts allowed for the token.
+   * Número máximo de tentativas de verificação permitidas para o token.
    */
   public static final int MAX_ATTEMPTS = 3;
 
   /**
-   * Minimum time that must elapse before a new code can be requested for the same purpose.
+   * Tempo mínimo que deve decorrer antes de solicitar um novo código para a mesma finalidade.
    */
   public static final long RESEND_COOLDOWN_SECONDS = 60;
 
@@ -63,7 +64,7 @@ public class UserToken {
   }
 
   /**
-   * Issues a new token for activation or password reset.
+   * Emite um novo token para ativação ou redefinição de senha.
    */
   public static UserToken issue(String userId, String codeHash, TokenType type, Instant expiresAt) {
 
@@ -86,7 +87,7 @@ public class UserToken {
   }
 
   /**
-   * Issues a new token specifically for confirming a new email address.
+   * Emite um novo token especificamente para confirmar um novo endereço de e-mail.
    */
   public static UserToken issueForEmailChange(
       String userId, String codeHash, String targetEmail, Instant expiresAt) {
@@ -108,7 +109,7 @@ public class UserToken {
   }
 
   /**
-   * Reconstructs a token from its persisted state.
+   * Reconstrói um token a partir do seu estado persistido.
    */
   public static UserToken reconstruct(
       Long id,
@@ -142,9 +143,9 @@ public class UserToken {
   }
 
   /**
-   * Returns a copy of this token with one additional verification attempt.
+   * Retorna uma cópia deste token com uma tentativa adicional de verificação.
    *
-   * <p>When the maximum number of attempts is reached, the token is revoked immediately.
+   * <p>Ao atingir o número máximo de tentativas, o token é revogado imediatamente.
    */
   public UserToken registerFailedAttempt() {
     if (!isUsable()) {
@@ -172,7 +173,7 @@ public class UserToken {
   }
 
   /**
-   * Marks this token as used after a successful verification attempt.
+   * Marca este token como utilizado após uma verificação bem-sucedida.
    */
   public UserToken markUsed() {
     if (!isUsable()) {
@@ -194,18 +195,18 @@ public class UserToken {
   }
 
   /**
-   * Returns whether this token has been revoked.
+   * Retorna se este token foi revogado.
    *
-   * @return {@code true} when the token is revoked
+   * @return {@code true} quando o token estiver revogado
    */
   public boolean isRevoked() {
     return tokenStatus == TokenStatus.REVOKED;
   }
 
   /**
-   * Returns a copy of this token marked as revoked.
+   * Retorna uma cópia deste token marcada como revogada.
    *
-   * @return the revoked token
+   * @return o token revogado
    */
   public UserToken revoke() {
     if (isRevoked()) {
@@ -227,7 +228,7 @@ public class UserToken {
   }
 
   /**
-   * Marks this token as expired when its expiration time has elapsed.
+   * Marca este token como expirado quando seu prazo de validade já tiver passado.
    */
   public UserToken expire() {
     if (tokenStatus != TokenStatus.ACTIVE || !isExpiredByTime()) {
@@ -249,10 +250,10 @@ public class UserToken {
   }
 
   /**
-   * Returns whether the expiration time has elapsed.
+   * Retorna se o prazo de validade já expirou.
    *
-   * <p>This check is independent of the persisted status so an expired token cannot be used
-   * even if the scheduled expiration job has not run yet.
+   * <p>Essa verificação independe do status persistido, garantindo que um token expirado não possa
+   * ser usado mesmo se a rotina de expiração ainda não tiver sido executada.
    */
   public boolean isExpired() {
     return isExpiredByTime() || tokenStatus == TokenStatus.EXPIRED;
@@ -263,32 +264,32 @@ public class UserToken {
   }
 
   /**
-   * Returns whether this token has already been used.
+   * Retorna se este token já foi utilizado.
    *
-   * @return {@code true} when the token has been used
+   * @return {@code true} quando o token tiver sido utilizado
    */
   public boolean isUsed() {
     return tokenStatus == TokenStatus.USED;
   }
 
   /**
-   * Returns whether the maximum number of verification attempts has been reached.
+   * Retorna se o número máximo de tentativas de verificação foi atingido.
    *
-   * @return {@code true} when the maximum attempt count has been reached
+   * @return {@code true} quando o limite de tentativas tiver sido atingido
    */
   public boolean isAttemptsExceeded() {
     return attempts >= MAX_ATTEMPTS;
   }
 
   /**
-   * Whether this token can currently be used for verification.
+   * Indica se este token pode ser usado atualmente para verificação.
    */
   public boolean isUsable() {
     return tokenStatus == TokenStatus.ACTIVE && !isExpiredByTime() && !isAttemptsExceeded();
   }
 
   /**
-   * Whether enough time has passed since issuance to allow requesting a new code.
+   * Indica se já passou tempo suficiente desde a emissão para permitir solicitar um novo código.
    */
   public boolean isResendAllowed() {
     return !Instant.now().isBefore(createdAt.plusSeconds(RESEND_COOLDOWN_SECONDS));

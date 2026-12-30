@@ -1,16 +1,16 @@
 package br.com.leao.gabriel.omnibus.identity.application.usecase;
 
 /**
- * Use case for activating a customer account.
+ * Caso de uso para ativação de uma conta de cliente.
  */
 public interface ActivateAccountUseCase {
 
   /**
-   * Activates a customer account and returns an access token.
+   * Ativa uma conta de cliente e retorna um token de acesso.
    *
-   * @param email the customer's email address
-   * @param code  the submitted activation code
-   * @return a signed access token
+   * @param email endereço de e-mail do cliente
+   * @param code  código de ativação informado
+   * @return um token de acesso assinado
    */
   String execute(String email, String code);
 }

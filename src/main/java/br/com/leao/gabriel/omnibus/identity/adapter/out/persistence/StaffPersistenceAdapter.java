@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 /**
- * Adapts staff persistence operations to the application's staff repository port.
+ * Adapta as operações de persistência de colaboradores ao port de repositório da aplicação.
  */
 @Repository
 @RequiredArgsConstructor
@@ -21,7 +21,7 @@ public class StaffPersistenceAdapter implements StaffRepositoryPort {
   private final StaffPersistenceMapper mapper;
 
   /**
-   * Persists a staff member and returns the persisted domain object.
+   * Persiste um colaborador e retorna o objeto de domínio persistido.
    */
   @Override
   public Staff save(Staff staff) {
@@ -36,7 +36,7 @@ public class StaffPersistenceAdapter implements StaffRepositoryPort {
   }
 
   /**
-   * Finds a staff member by its identifier.
+   * Busca um colaborador pelo identificador.
    */
   @Override
   public Optional<Staff> findById(UUID id) {
@@ -47,7 +47,7 @@ public class StaffPersistenceAdapter implements StaffRepositoryPort {
   }
 
   /**
-   * Finds a staff member by email address.
+   * Busca um colaborador pelo endereço de e-mail.
    */
   @Override
   public Optional<Staff> findByEmail(String email) {
@@ -58,7 +58,7 @@ public class StaffPersistenceAdapter implements StaffRepositoryPort {
   }
 
   /**
-   * Checks whether a staff member exists with the given email.
+   * Verifica se existe um colaborador com o e-mail informado.
    */
   @Override
   public boolean existsByEmail(String email) {
@@ -69,7 +69,7 @@ public class StaffPersistenceAdapter implements StaffRepositoryPort {
   }
 
   /**
-   * Checks whether a staff member exists with the given employee code.
+   * Verifica se existe um colaborador com o código de funcionário informado.
    */
   @Override
   public boolean existsByEmployeeCode(String employeeCode) {

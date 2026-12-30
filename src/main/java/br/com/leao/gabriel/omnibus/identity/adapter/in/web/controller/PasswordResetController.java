@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * REST controller for password reset operations.
+ * Controller REST para operações de redefinição de senha.
  */
 @RestController
 @RequestMapping("/password-reset")
@@ -39,11 +39,11 @@ public class PasswordResetController {
   private final ResetPasswordUseCase resetPasswordUseCase;
 
   /**
-   * Requests a password reset OTP to be sent to the given email address.
+   * Solicita o envio de um OTP de redefinição de senha para o endereço de e-mail informado.
    *
-   * <p>The response does not reveal whether an account is associated with the given email address.
+   * <p>A resposta não revela se existe uma conta associada ao e-mail informado.
    *
-   * @param request the request containing the email address associated with the account
+   * @param request requisição contendo o endereço de e-mail associado à conta
    */
   @PostMapping()
   @Operation(
@@ -57,10 +57,10 @@ public class PasswordResetController {
   }
 
   /**
-   * Verifies the password reset OTP and issues a short-lived password reset token.
+   * Verifica o OTP de redefinição de senha e emite um token temporário para confirmação.
    *
-   * @param request the password reset verification request containing the email and OTP
-   * @return a short-lived token authorising the password reset
+   * @param request requisição de verificação contendo e-mail e OTP
+   * @return um token de curta duração autorizando a redefinição de senha
    */
   @PostMapping("/verify")
   @Operation(
@@ -68,7 +68,7 @@ public class PasswordResetController {
       description = "Returns a temporary token to confirm the new password.")
   @ApiResponses({
     @ApiResponse(responseCode = "200", description = "Code validated successfully"),
-    @ApiResponse(responseCode = "400", description = "Invalid or expired code")
+    @ApiResponse(responseCode = "403", description = "Invalid or expired code")
   })
   public ResponseEntity<PasswordResetTokenResponse> verifyPasswordResetOtp(
       @Valid @RequestBody VerifyCodeRequest request) {
@@ -79,20 +79,20 @@ public class PasswordResetController {
   }
 
   /**
-   * Resets the authenticated user's password.
+   * Redefine a senha do usuário autenticado.
    *
-   * <p>The user must be authenticated with a valid password reset token issued after successfully
-   * verifying the password reset code.
+   * <p>O usuário deve estar autenticado com um token de redefinição de senha válido emitido após a
+   * verificação bem-sucedida do código OTP.
    *
-   * @param userId  the ID of the user represented by the password reset token
-   * @param request the request containing the new password
+   * @param userId  ID do usuário representado pelo token de redefinição de senha
+   * @param request requisição contendo a nova senha
    */
   @PostMapping("/confirm")
   @Operation(summary = "Confirms the new password")
   @SecurityRequirement(name = "bearerAuth")
   @ApiResponses({
-    @ApiResponse(responseCode = "204", description = "Password redefinida com sucesso"),
-    @ApiResponse(responseCode = "401", description = "Password reset token inválido ou expirado")
+    @ApiResponse(responseCode = "204", description = "Password reset successfully"),
+    @ApiResponse(responseCode = "403", description = "Invalid or expired password reset token")
   })
   public ResponseEntity<Void> resetPassword(
       @AuthenticationPrincipal String userId, @Valid @RequestBody ResetPasswordRequest request) {

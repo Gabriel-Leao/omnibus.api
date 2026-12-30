@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.stream.Collectors;
 
 /**
- * Validates values against the constants of a configured enum.
+ * Valida valores em relação às constantes de um enum configurado.
  */
 public class EnumValueValidator implements ConstraintValidator<EnumValue, String> {
 
@@ -14,9 +14,9 @@ public class EnumValueValidator implements ConstraintValidator<EnumValue, String
   private String allowedValues;
 
   /**
-   * Initialises the validator with the enum type configured by the constraint.
+   * Inicializa o validador com o tipo enum configurado pela constraint.
    *
-   * @param constraintAnnotation the validation constraint configuration
+   * @param constraintAnnotation configuração da constraint de validação
    */
   @Override
   public void initialize(EnumValue constraintAnnotation) {
@@ -28,7 +28,7 @@ public class EnumValueValidator implements ConstraintValidator<EnumValue, String
   }
 
   /**
-   * Checks whether the supplied value is a valid enum constant.
+   * Verifica se o valor fornecido é uma constante válida do enum.
    */
   @Override
   public boolean isValid(String value, ConstraintValidatorContext context) {

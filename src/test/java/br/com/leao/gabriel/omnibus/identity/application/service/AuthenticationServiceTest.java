@@ -173,11 +173,13 @@ class AuthenticationServiceTest {
     when(customerRepository.findByEmail(STAFF_EMAIL)).thenReturn(Optional.empty());
     when(staffRepository.findByEmail(STAFF_EMAIL))
         .thenReturn(Optional.of(staff(UserStatus.PENDING_ACTIVATION, StaffRole.ADMIN)));
-    when(passwordEncoder.matches(RAW_PASSWORD, null)).thenReturn(false);
+    when(passwordEncoder.matches(RAW_PASSWORD, AuthenticationService.DUMMY_PASSWORD_HASH))
+        .thenReturn(false);
 
     // when / then
     assertThatThrownBy(() -> service.execute(STAFF_EMAIL, RAW_PASSWORD))
         .isInstanceOf(InvalidCredentialsException.class);
+    verify(passwordEncoder).matches(RAW_PASSWORD, AuthenticationService.DUMMY_PASSWORD_HASH);
     verifyNoInteractions(tokenIssuer);
   }
 
@@ -193,6 +195,8 @@ class AuthenticationServiceTest {
                     : Optional.empty());
     when(staffRepository.findByEmail("nobody@example.com")).thenReturn(Optional.empty());
     when(passwordEncoder.matches(WRONG_PASSWORD, PASSWORD_HASH)).thenReturn(false);
+    when(passwordEncoder.matches(RAW_PASSWORD, AuthenticationService.DUMMY_PASSWORD_HASH))
+        .thenReturn(false);
 
     // when
     Throwable unknownEmail =
@@ -206,6 +210,7 @@ class AuthenticationServiceTest {
     assertThat(unknownEmail).isInstanceOf(InvalidCredentialsException.class);
     assertThat(wrongPassword).isInstanceOf(InvalidCredentialsException.class);
     assertThat(unknownEmail.getMessage()).isEqualTo(wrongPassword.getMessage());
+    verify(passwordEncoder).matches(RAW_PASSWORD, AuthenticationService.DUMMY_PASSWORD_HASH);
     verifyNoInteractions(tokenIssuer);
   }
 

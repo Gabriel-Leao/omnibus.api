@@ -15,6 +15,7 @@ import br.com.leao.gabriel.omnibus.identity.domain.exception.CustomerNotFoundExc
 import br.com.leao.gabriel.omnibus.identity.domain.model.Customer;
 import br.com.leao.gabriel.omnibus.identity.domain.model.UserStatus;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.CustomerRepositoryPort;
+import br.com.leao.gabriel.omnibus.identity.domain.port.out.PasswordEncoderPort;
 import br.com.leao.gabriel.omnibus.identity.event.PasswordResetCompletedEvent;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,7 +28,6 @@ import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
 class ResetPasswordServiceTest {
@@ -37,7 +37,7 @@ class ResetPasswordServiceTest {
   private static final String NEW_PASSWORD_HASH = "new-hashed-password";
 
   @Mock private CustomerRepositoryPort customerRepository;
-  @Mock private PasswordEncoder passwordEncoder;
+  @Mock private PasswordEncoderPort passwordEncoder;
   @Mock private ApplicationEventPublisher eventPublisher;
 
   private ResetPasswordService service;

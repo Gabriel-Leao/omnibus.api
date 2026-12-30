@@ -5,32 +5,32 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Output port for staff persistence operations.
+ * Port de saída para operações de persistência de colaboradores.
  */
 public interface StaffRepositoryPort {
 
   /**
-   * Saves a staff member.
+   * Salva um colaborador.
    */
   Staff save(Staff staff);
 
   /**
-   * Finds a staff member by identifier.
+   * Busca um colaborador pelo identificador.
    */
   Optional<Staff> findById(UUID id);
 
   /**
-   * Finds a staff member by email address.
+   * Busca um colaborador pelo endereço de e-mail.
    */
   Optional<Staff> findByEmail(String email);
 
   /**
-   * Checks whether a staff member exists with the given email.
+   * Verifica se existe um colaborador com o e-mail informado.
    */
   boolean existsByEmail(String email);
 
   /**
-   * Checks whether a staff member exists with the given employee code.
+   * Verifica se existe um colaborador com o código de funcionário informado.
    */
   boolean existsByEmployeeCode(String employeeCode);
 }

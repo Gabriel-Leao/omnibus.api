@@ -5,7 +5,7 @@ import java.util.Objects;
 import lombok.Getter;
 
 /**
- * Base domain model for user accounts.
+ * Modelo de domínio base para contas de usuário.
  */
 @Getter
 public abstract class UserAccount {
@@ -21,22 +21,22 @@ public abstract class UserAccount {
   private final Instant deletedAt;
 
   /**
-   * Initialises the state shared by every kind of account.
+   * Inicializa o estado compartilhado por todos os tipos de conta.
    *
-   * <p>The name, email address, status and account type are mandatory. The deletion timestamp must
-   * be present if, and only if, the status is {@link UserStatus#PENDING_DELETION}.
+   * <p>Nome, e-mail, status e tipo de conta são obrigatórios. O timestamp de exclusão deve estar
+   * presente se, e somente se, o status for {@link UserStatus#PENDING_DELETION}.
    *
-   * @param id           the account identifier, or {@code null} before the account is persisted
-   * @param name         the account holder's name
-   * @param email        the account's email address
-   * @param passwordHash the encoded password, or {@code null} while none has been set
-   * @param status       the lifecycle status of the account
-   * @param accountType  the kind of account
-   * @param createdAt    when the account was created, or {@code null} before it is persisted
-   * @param updatedAt    when the account was last updated, or {@code null} before it is persisted
-   * @param deletedAt    when deletion was requested, or {@code null} if it was not
-   * @throws NullPointerException if the name, email, status or account type is {@code null}
-   * @throws IllegalStateException if the deletion timestamp is inconsistent with the status
+   * @param id           identificador da conta, ou {@code null} antes da persistência
+   * @param name         nome do titular da conta
+   * @param email        endereço de e-mail da conta
+   * @param passwordHash senha codificada, ou {@code null} enquanto nenhuma foi definida
+   * @param status       status do ciclo de vida da conta
+   * @param accountType  tipo da conta
+   * @param createdAt    data de criação, ou {@code null} antes da persistência
+   * @param updatedAt    data da última atualização, ou {@code null} antes da persistência
+   * @param deletedAt    data da solicitação de exclusão, ou {@code null} se não houve
+   * @throws NullPointerException se nome, e-mail, status ou tipo de conta for {@code null}
+   * @throws IllegalStateException se o timestamp de exclusão for inconsistente com o status
    */
   protected UserAccount(
       String id,

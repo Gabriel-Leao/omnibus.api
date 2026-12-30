@@ -8,11 +8,13 @@ import br.com.leao.gabriel.omnibus.identity.domain.model.UserToken;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.CustomerRepositoryPort;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.OtpGeneratorPort;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.UserTokenRepositoryPort;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * Verifies OTP codes and marks valid tokens as used.
+ * Verifica códigos OTP e marca tokens válidos como utilizados.
  */
 @Service
 @RequiredArgsConstructor
@@ -23,23 +25,22 @@ public class OtpVerifier {
   private final OtpGeneratorPort otpGenerator;
 
   /**
-   * Verifies a one-time code submitted by a customer and, when it is correct, marks the token as
-   * used.
+   * Verifica um código de uso único enviado por um cliente e, quando correto, marca o token como
+   * utilizado.
    *
-   * <p>The customer must exist and be allowed to use a code for the given purpose, and the latest
-   * token issued for that purpose must still be usable. A wrong code registers a failed attempt on
-   * the token, which is revoked once the maximum number of attempts is reached.
+   * <p>O cliente deve existir e estar elegível para a finalidade informada, e o token mais recente
+   * para essa finalidade deve continuar utilizável. Um código errado registra uma tentativa com
+   * falha no token, que é revogado ao atingir o limite máximo.
    *
-   * <p>An unknown customer, an ineligible customer and a missing token all raise the same {@link
-   * InvalidVerificationCodeException}, so that the outcome does not reveal whether an account
-   * exists.
+   * <p>Cliente desconhecido, cliente inelegível e token ausente lançam a mesma {@link
+   * InvalidVerificationCodeException}, evitando revelar se a conta existe.
    *
-   * @param email         the customer's email address
-   * @param submittedCode the plain-text code submitted by the customer
-   * @param tokenType     the purpose the code was issued for
-   * @return the customer that owns the verified token
-   * @throws InvalidVerificationCodeException when the customer, the token or the code is not valid
-   * @throws VerificationAttemptsExceededException when the token has used up its allowed attempts
+   * @param email         endereço de e-mail do cliente
+   * @param submittedCode código em texto claro enviado pelo cliente
+   * @param tokenType     finalidade para a qual o código foi emitido
+   * @return o cliente titular do token verificado
+   * @throws InvalidVerificationCodeException quando cliente, token ou código não são válidos
+   * @throws VerificationAttemptsExceededException quando o token esgotou as tentativas permitidas
    */
   public Customer verify(String email, String submittedCode, TokenType tokenType) {
 
@@ -61,7 +62,10 @@ public class OtpVerifier {
           : new InvalidVerificationCodeException();
     }
 
-    boolean matches = otpGenerator.hash(submittedCode).equals(token.getCodeHash());
+    boolean matches =
+        MessageDigest.isEqual(
+            otpGenerator.hash(submittedCode).getBytes(StandardCharsets.UTF_8),
+            token.getCodeHash().getBytes(StandardCharsets.UTF_8));
 
     if (!matches) {
       var updatedToken = token.registerFailedAttempt();

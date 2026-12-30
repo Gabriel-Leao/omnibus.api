@@ -1,7 +1,7 @@
 package br.com.leao.gabriel.omnibus.identity.domain.model;
 
 /**
- * Represents the lifecycle status of a user token.
+ * Representa o status do ciclo de vida de um token de usuário.
  */
 public enum TokenStatus {
   ACTIVE,

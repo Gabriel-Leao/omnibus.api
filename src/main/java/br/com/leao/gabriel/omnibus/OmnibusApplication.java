@@ -5,16 +5,16 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.modulith.Modulithic;
 
 /**
- * Main class used to initialise the application.
+ * Classe principal utilizada para inicializar a aplicação.
  */
 @Modulithic(sharedModules = "kernel")
 @SpringBootApplication
 public class OmnibusApplication {
 
   /**
-   * Starts the Omnibus API application.
+   * Inicia a aplicação Omnibus API.
    *
-   * @param args command-line arguments passed to the application
+   * @param args argumentos de linha de comando passados para a aplicação
    */
   public static void main(String[] args) {
     SpringApplication.run(OmnibusApplication.class, args);

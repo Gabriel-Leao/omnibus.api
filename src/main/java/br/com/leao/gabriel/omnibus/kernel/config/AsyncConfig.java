@@ -7,31 +7,29 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 /**
- * Enables asynchronous method execution and provides the thread pool used for it.
+ * Habilita a execução assíncrona de métodos e fornece o pool de threads utilizado.
  *
- * <p>This exists primarily so that email delivery (see {@code EmailNotifier})
- * never runs on the HTTP request thread. Several endpoints are deliberately designed to return the
- * same response regardless of whether an email is registered, to avoid leaking account existence
- * (e.g. {@code POST /password-reset}, {@code POST /auth/resend-activation}). If the email were sent
- * synchronously, the branch that actually sends an email would take measurably longer than the
- * branch that returns early — an attacker could infer whether an email exists purely from response
- * time, even though the response body is identical either way. Running the send asynchronously
- * removes that timing signal: the HTTP response no longer waits on it.
+ * <p>Existe principalmente para que o envio de e-mails (veja {@code EmailNotifier}) nunca rode na
+ * thread da requisição HTTP. Diversos endpoints são projetados deliberadamente para retornar a
+ * mesma resposta independentemente de o e-mail estar cadastrado, evitando vazar a existência de
+ * contas (ex.: {@code POST /password-reset}, {@code POST /auth/resend-activation}). Se o envio
+ * fosse síncrono, o caminho que realmente envia e-mail levaria mais tempo que o retorno antecipado,
+ * permitindo inferir a existência da conta pelo tempo de resposta. Executar o envio de forma
+ * assíncrona remove esse sinal de timing.
  */
 @Configuration
 @EnableAsync
 public class AsyncConfig implements AsyncConfigurer {
 
   /**
-   * Builds the executor that runs {@code @Async} methods.
+   * Constrói o executor que processa métodos anotados com {@code @Async}.
    *
-   * <p>Two core threads are kept alive. Further tasks wait in a queue of up to 100 entries, and the
-   * pool only grows towards its maximum of ten threads once that queue is full. When both the pool
-   * and the queue are exhausted, the executor's default policy rejects the task with an exception.
-   * Threads are named with the {@code notification-} prefix so that they are easy to recognise in
-   * logs and thread dumps.
+   * <p>Duas threads principais são mantidas ativas. Tarefas adicionais aguardam em uma fila de até
+   * 100 itens e o pool só cresce até o máximo de dez threads quando a fila enche. Quando ambos
+   * estão esgotados, a política padrão rejeita a tarefa com exceção. As threads usam o prefixo
+   * {@code notification-} para facilitar identificação em logs e thread dumps.
    *
-   * @return the initialised executor
+   * @return o executor inicializado
    */
   @Override
   public Executor getAsyncExecutor() {

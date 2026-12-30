@@ -1,13 +1,15 @@
 package br.com.leao.gabriel.omnibus.identity.adapter.out.security;
 
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.OtpGeneratorPort;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.util.HexFormat;
 import org.springframework.stereotype.Component;
 
 /**
- * Generates 6-digit numeric OTP codes and hashes them using SHA-256.
+ * Gera códigos OTP numéricos de 6 dígitos e calcula seus hashes com SHA-256.
  */
 @Component
 public class Sha256OtpGeneratorAdapter implements OtpGeneratorPort {
@@ -16,9 +18,9 @@ public class Sha256OtpGeneratorAdapter implements OtpGeneratorPort {
   private final SecureRandom random = new SecureRandom();
 
   /**
-   * Generates a cryptographically secure six-digit numeric OTP.
+   * Gera um OTP numérico criptograficamente seguro de seis dígitos.
    *
-   * @return the generated OTP
+   * @return o OTP gerado
    */
   @Override
   public String generateCode() {
@@ -28,21 +30,17 @@ public class Sha256OtpGeneratorAdapter implements OtpGeneratorPort {
   }
 
   /**
-   * Hashes an OTP using SHA-256.
+   * Calcula o hash SHA-256 de um OTP.
    *
-   * @param code the OTP to hash
-   * @return the hexadecimal SHA-256 hash
+   * @param code OTP a ser convertido em hash
+   * @return o hash SHA-256 em hexadecimal
    */
   @Override
   public String hash(String code) {
     try {
       MessageDigest digest = MessageDigest.getInstance("SHA-256");
-      byte[] hashBytes = digest.digest(code.getBytes());
-      StringBuilder hex = new StringBuilder();
-      for (byte b : hashBytes) {
-        hex.append(String.format("%02x", b));
-      }
-      return hex.toString();
+      byte[] hashBytes = digest.digest(code.getBytes(StandardCharsets.UTF_8));
+      return HexFormat.of().formatHex(hashBytes);
     } catch (NoSuchAlgorithmException e) {
       throw new IllegalStateException("SHA-256 algorithm not available", e);
     }

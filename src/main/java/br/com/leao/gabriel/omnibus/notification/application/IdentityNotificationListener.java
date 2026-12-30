@@ -16,18 +16,19 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
- * Listens to events published by the identity module and sends the corresponding notification.
+ * Escuta os eventos publicados pelo módulo {@code identity} e envia a notificação correspondente.
  *
- * <p>This is the only class in the {@code notification} module that depends on the
- * {@code identity} module. Its dependency is limited to {@code identity.event}; it does not depend
- * on identity's domain model, application services, ports, or persistence.
+ * <p>Esta é a única classe do módulo {@code notification} que depende do módulo {@code identity}.
+ * Sua dependência é limitada a {@code identity.event}; ela não depende do modelo de domínio,
+ * serviços de aplicação, ports ou persistência de {@code identity}.
  *
- * <p>Each identity event contains all information required to send its notification. The
- * notification module therefore never calls back into identity to retrieve additional data.
+ * <p>Cada evento de {@code identity} carrega todas as informações necessárias para enviar sua
+ * notificação. Por isso, o módulo de notificações nunca consulta {@code identity} para buscar dados
+ * adicionais.
  *
- * <p>Notification-specific concerns, such as email subjects and templates, are owned by this
- * module. Identity only publishes what happened; notification decides how that event should be
- * communicated.
+ * <p>Preocupações específicas de notificação, como assuntos e templates de e-mail, pertencem a este
+ * módulo. {@code identity} apenas publica o que aconteceu; {@code notification} decide como esse
+ * evento será comunicado.
  */
 @Component
 @RequiredArgsConstructor
@@ -39,12 +40,12 @@ class IdentityNotificationListener {
   private String frontendUrl;
 
   /**
-   * Sends a customer the one-time code that was issued for them.
+   * Envia ao cliente o código de uso único emitido para ele.
    *
-   * <p>The subject and tag come from the event, because identity decides which purpose the code
-   * serves. The email is rendered from the {@code identity/otp} template.
+   * <p>O assunto e a tag vêm do evento, pois {@code identity} decide a finalidade do código. O
+   * e-mail é renderizado a partir do template {@code identity/otp}.
    *
-   * @param event the event describing the issued code
+   * @param event o evento que descreve o código emitido
    */
   @ApplicationModuleListener
   void on(OtpIssuedEvent event) {
@@ -58,12 +59,12 @@ class IdentityNotificationListener {
   }
 
   /**
-   * Sends a customer a welcome email once their account has been activated.
+   * Envia ao cliente um e-mail de boas-vindas após a ativação da sua conta.
    *
-   * <p>The email is rendered from the {@code identity/registration-confirmation} template, which
-   * uses the customer layout.
+   * <p>O e-mail é renderizado a partir do template {@code identity/registration-confirmation}, que
+   * utiliza o layout de clientes.
    *
-   * @param event the event describing the activated customer
+   * @param event o evento que descreve o cliente ativado
    */
   @ApplicationModuleListener
   void on(CustomerRegisteredEvent event) {
@@ -75,14 +76,13 @@ class IdentityNotificationListener {
   }
 
   /**
-   * Warns the holder of an existing account that someone tried to register with their email
-   * address.
+   * Alerta o titular de uma conta existente de que alguém tentou se cadastrar com o seu e-mail.
    *
-   * <p>The person who submitted the registration receives the same response as anyone else, so
-   * this email is the only place where the duplicate is disclosed, and it goes to the legitimate
-   * account holder.
+   * <p>Quem submeteu o cadastro recebe a mesma resposta que qualquer outra pessoa, portanto este
+   * e-mail é o único lugar onde a duplicidade é informada, e é enviado ao titular legítimo da
+   * conta.
    *
-   * @param event the event carrying the email address that was already registered
+   * @param event o evento que carrega o e-mail já cadastrado
    */
   @ApplicationModuleListener
   void on(DuplicateRegistrationAttemptedEvent event) {
@@ -93,12 +93,12 @@ class IdentityNotificationListener {
   }
 
   /**
-   * Confirms to a customer that their password has just been changed.
+   * Confirma ao cliente que sua senha acabou de ser alterada.
    *
-   * <p>The message lets the account holder notice a reset they did not perform. It is rendered
-   * from the {@code identity/password-reset} template.
+   * <p>A mensagem permite que o titular perceba uma redefinição que não foi feita por ele. É
+   * renderizada a partir do template {@code identity/password-reset}.
    *
-   * @param event the event carrying the email address of the customer
+   * @param event o evento que carrega o e-mail do cliente
    */
   @ApplicationModuleListener
   void on(PasswordResetCompletedEvent event) {
@@ -109,12 +109,13 @@ class IdentityNotificationListener {
   }
 
   /**
-   * Sends a staff member a welcome email once their account has been activated.
+   * Envia ao colaborador um e-mail de boas-vindas após a ativação da sua conta.
    *
-   * <p>The email is rendered from the {@code identity/staff-registration-confirmation} template,
-   * which uses the staff layout so that it cannot be mistaken for a customer email.
+   * <p>O e-mail é renderizado a partir do template {@code
+   * identity/staff-registration-confirmation}, que utiliza o layout de colaboradores para não ser
+   * confundido com um e-mail de cliente.
    *
-   * @param event the event describing the activated staff member
+   * @param event o evento que descreve o colaborador ativado
    */
   @ApplicationModuleListener
   void on(StaffRegisterEvent event) {
@@ -126,16 +127,16 @@ class IdentityNotificationListener {
   }
 
   /**
-   * Sends a new staff member the link they must follow to confirm their account.
+   * Envia ao novo colaborador o link que ele deve acessar para confirmar sua conta.
    *
-   * <p>The link is built here, not in identity: the configured front-end URL, followed by the
-   * {@code /admin/staff/activate} route, with the token as a query parameter. The front end reads
-   * the token and submits it to the API together with the chosen password.
+   * <p>O link é montado aqui, e não em {@code identity}: a URL configurada do front-end seguida da
+   * rota {@code /admin/staff/activate}, com o token como parâmetro de query. O front-end lê o token
+   * e o envia à API junto com a senha escolhida.
    *
-   * <p>The email is rendered from the {@code identity/staff-verification} template, which shows
-   * the link as a button and, as a fallback, as plain text.
+   * <p>O e-mail é renderizado a partir do template {@code identity/staff-verification}, que exibe o
+   * link como botão e, como alternativa, em texto simples.
    *
-   * @param event the event carrying the activation token and recipient
+   * @param event o evento que carrega o token de ativação e o destinatário
    */
   @ApplicationModuleListener
   void on(StaffVerificationEmailEvent event) {

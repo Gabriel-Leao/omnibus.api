@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * Parses and validates JWT tokens issued by the identity module's token issuer.
+ * Faz o parsing e valida tokens JWT emitidos pelo emissor de tokens do módulo {@code identity}.
  */
 @Component
 public class JwtTokenParser {
@@ -19,41 +19,41 @@ public class JwtTokenParser {
   private final SecretKey signingKey;
 
   /**
-   * Creates a JWT token parser using the configured signing secret.
+   * Cria um parser de tokens JWT usando o segredo de assinatura configurado.
    */
   public JwtTokenParser(@Value("${jwt.secret}") String secret) {
     this.signingKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
   }
 
   /**
-   * Parses the token and returns its claims.
+   * Faz o parsing do token e retorna suas claims.
    *
-   * @param token the JWT to parse
-   * @throws JwtException if the token is invalid, malformed, or expired
+   * @param token o JWT a ser analisado
+   * @throws JwtException se o token for inválido, malformado ou expirado
    */
   public Claims parseClaims(String token) {
     return Jwts.parser().verifyWith(signingKey).build().parseSignedClaims(token).getPayload();
   }
 
   /**
-   * Extracts the raw token purpose claim, if present.
+   * Extrai a claim bruta de propósito do token, quando presente.
    *
-   * <p>Kernel deliberately treats this as an opaque string — it has no knowledge of what
-   * purposes exist or what they mean. Callers that need semantic meaning (e.g. mapping the value to
-   * a domain-specific enum) must do that translation themselves.
+   * <p>O {@code kernel} trata deliberadamente esse valor como uma string opaca — ele não conhece
+   * quais propósitos existem ou o que significam. Chamadores que precisam de significado semântico
+   * (ex.: mapear para um enum de domínio) devem fazer essa tradução por conta própria.
    *
-   * @param claims the JWT claims
-   * @return the raw purpose claim, or {@code null} if the token carries none
+   * @param claims as claims do JWT
+   * @return o valor bruto da claim de propósito, ou {@code null} se não houver
    */
   public String extractPurpose(Claims claims) {
     return claims.get("purpose", String.class);
   }
 
   /**
-   * Extracts the authorities granted by the token from the given claims.
+   * Extrai as authorities concedidas pelo token a partir das claims informadas.
    *
-   * @param claims the JWT claims
-   * @return the authorities granted by the token, or an empty list if none are present
+   * @param claims as claims do JWT
+   * @return as authorities concedidas pelo token, ou uma lista vazia se nenhuma estiver presente
    */
   public List<String> extractAuthorities(Claims claims) {
     List<?> authorities = claims.get("authorities", List.class);

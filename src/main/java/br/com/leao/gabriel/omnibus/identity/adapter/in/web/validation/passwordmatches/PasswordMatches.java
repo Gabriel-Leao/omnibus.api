@@ -9,7 +9,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Validates that an object's password fields match.
+ * Valida se os campos de senha de um objeto coincidem.
  */
 @Documented
 @Constraint(validatedBy = PasswordMatchesValidator.class)
@@ -18,17 +18,17 @@ import java.lang.annotation.Target;
 public @interface PasswordMatches {
 
   /**
-   * Returns the default validation message.
+   * Retorna a mensagem padrão de validação.
    */
   String message() default "Passwords do not match";
 
   /**
-   * Returns the validation groups.
+   * Retorna os grupos de validação.
    */
   Class<?>[] groups() default {};
 
   /**
-   * Returns the validation payload types.
+   * Retorna os tipos de payload de validação.
    */
   Class<? extends Payload>[] payload() default {};
 }

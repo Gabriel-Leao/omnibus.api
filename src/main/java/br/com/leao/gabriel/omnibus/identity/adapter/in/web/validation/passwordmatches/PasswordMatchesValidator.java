@@ -5,13 +5,13 @@ import jakarta.validation.ConstraintValidatorContext;
 import java.util.Objects;
 
 /**
- * Validates that two password fields contain the same value.
+ * Valida se dois campos de senha contêm o mesmo valor.
  */
 public class PasswordMatchesValidator
     implements ConstraintValidator<PasswordMatches, PasswordConfirmable> {
 
   /**
-   * Checks whether the password and confirmation password match.
+   * Verifica se a senha e a confirmação de senha coincidem.
    */
   @Override
   public boolean isValid(PasswordConfirmable value, ConstraintValidatorContext context) {

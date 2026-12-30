@@ -7,18 +7,18 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
- * Builds {@link AuthenticatedPrincipal} instances from domain accounts, centralising how each
- * account type maps to its authorities so this logic is not duplicated across services that issue
- * tokens (login, account activation, etc.).
+ * Constrói instâncias de {@link AuthenticatedPrincipal} a partir de contas de domínio,
+ * centralizando o mapeamento de cada tipo de conta para suas authorities e evitando duplicação
+ * entre os serviços que emitem tokens (login, ativação de conta, etc.).
  */
 @Component
 public class AuthenticatedPrincipalFactory {
 
   /**
-   * Builds the principal representing an authenticated {@link Customer}.
+   * Constrói o principal representando um {@link Customer} autenticado.
    *
-   * @param customer the customer account
-   * @return the corresponding authenticated principal
+   * @param customer a conta do cliente
+   * @return o principal autenticado correspondente
    */
   public AuthenticatedPrincipal forCustomer(Customer customer) {
     return new AuthenticatedPrincipal(
@@ -26,10 +26,10 @@ public class AuthenticatedPrincipalFactory {
   }
 
   /**
-   * Builds the principal representing an authenticated {@link Staff} member.
+   * Constrói o principal representando um colaborador ({@link Staff}) autenticado.
    *
-   * @param staff the staff account
-   * @return the corresponding authenticated principal
+   * @param staff a conta do colaborador
+   * @return o principal autenticado correspondente
    */
   public AuthenticatedPrincipal forStaff(Staff staff) {
     String authority = "ROLE_" + staff.getRole().name();

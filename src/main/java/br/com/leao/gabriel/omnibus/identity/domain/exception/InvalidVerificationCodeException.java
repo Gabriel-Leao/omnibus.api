@@ -3,13 +3,13 @@ package br.com.leao.gabriel.omnibus.identity.domain.exception;
 import br.com.leao.gabriel.omnibus.kernel.adapter.domain.exception.ForbiddenException;
 
 /**
- * Thrown when a submitted verification code does not match, has expired, or has already been
- * consumed. Deliberately generic to avoid revealing which specific condition failed.
+ * Lançada quando o código de verificação informado não confere, expirou ou já foi consumido.
+ * Deliberadamente genérica para não revelar qual condição falhou.
  */
 public class InvalidVerificationCodeException extends ForbiddenException {
 
   /**
-   * Creates the exception with a generic, non-revealing message.
+   * Cria a exceção com mensagem genérica e não reveladora.
    */
   public InvalidVerificationCodeException() {
     super("Invalid or expired verification code");

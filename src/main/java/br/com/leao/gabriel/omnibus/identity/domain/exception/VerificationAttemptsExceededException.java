@@ -3,12 +3,12 @@ package br.com.leao.gabriel.omnibus.identity.domain.exception;
 import br.com.leao.gabriel.omnibus.kernel.adapter.domain.exception.ForbiddenException;
 
 /**
- * Thrown when the maximum number of verification attempts for a token has been exceeded.
+ * Lançada quando o número máximo de tentativas de verificação para um token é excedido.
  */
 public class VerificationAttemptsExceededException extends ForbiddenException {
 
   /**
-   * Creates the exception with a message instructing the user to request a new code.
+   * Cria a exceção instruindo o usuário a solicitar um novo código.
    */
   public VerificationAttemptsExceededException() {
     super("Maximum verification attempts exceeded; request a new code");

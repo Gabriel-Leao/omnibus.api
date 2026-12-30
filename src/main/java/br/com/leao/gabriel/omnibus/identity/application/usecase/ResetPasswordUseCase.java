@@ -3,15 +3,15 @@ package br.com.leao.gabriel.omnibus.identity.application.usecase;
 import java.util.UUID;
 
 /**
- * Use case for resetting a customer's password.
+ * Caso de uso para redefinição da senha de um cliente.
  */
 public interface ResetPasswordUseCase {
 
   /**
-   * Resets the password for the specified customer.
+   * Redefine a senha do cliente especificado.
    *
-   * @param userId      the customer's identifier
-   * @param newPassword the new plain-text password
+   * @param userId      identificador do cliente
+   * @param newPassword nova senha em texto claro
    */
   void execute(UUID userId, String newPassword);
 }

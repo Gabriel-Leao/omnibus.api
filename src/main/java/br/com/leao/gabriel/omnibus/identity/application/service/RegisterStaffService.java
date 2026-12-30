@@ -12,21 +12,19 @@ import br.com.leao.gabriel.omnibus.identity.domain.port.out.StaffRepositoryPort;
 import br.com.leao.gabriel.omnibus.identity.event.StaffVerificationEmailEvent;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Registers staff accounts on behalf of an administrator.
+ * Cadastra contas de colaboradores em nome de um administrador.
  *
- * <p>The account is persisted without a password, in the pending activation state. A single-use
- * activation token is then issued and handed to the notification module through a {@link
- * StaffVerificationEmailEvent}, which delivers the link. The password is chosen later by the staff
- * member, in {@link ActivateStaffService}.
+ * <p>A conta é persistida sem senha, no estado de ativação pendente. Um token de ativação de uso
+ * único é emitido e entregue ao módulo {@code notification} por meio de um {@link
+ * StaffVerificationEmailEvent}, que envia o link. A senha é escolhida posteriormente pelo
+ * colaborador em {@link ActivateStaffService}.
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RegisterStaffService implements RegisterStaffUseCase {
@@ -39,28 +37,25 @@ public class RegisterStaffService implements RegisterStaffUseCase {
   private String emailPrefix;
 
   /**
-   * Creates a staff account and publishes the event that triggers its activation email.
+   * Cria uma conta de colaborador e publica o evento que dispara seu e-mail de ativação.
    *
-   * <p>The email address must contain the configured staff email prefix ({@code
-   * spring.mail.prefix}), and neither the email address nor the employee code may already be in
-   * use. When the checks pass, the account is saved, an activation token is issued, and a {@link
-   * StaffVerificationEmailEvent} is published.
+   * <p>O e-mail deve conter o prefixo corporativo configurado ({@code spring.mail.prefix}), e nem o
+   * e-mail nem o código de funcionário podem já estar em uso. Passando nas validações, a conta é
+   * salva, um token de ativação é emitido e um {@link StaffVerificationEmailEvent} é publicado.
    *
-   * <p>Everything runs in one transaction, and the event is delivered to listeners only after that
-   * transaction commits, so no email is sent for a registration that was rolled back.
+   * <p>Tudo executa em uma única transação, e o evento só é entregue aos listeners após o commit,
+   * garantindo que nenhum e-mail seja enviado para um cadastro desfeito.
    *
-   * @param name         the staff member's full name
-   * @param email        the staff member's email address
-   * @param role         the role granted to the staff member
-   * @param employeeCode the unique employee code
-   * @param department   the staff member's department, which may be {@code null}
-   * @param hiredAt      the date on which the staff member was hired
-   * @throws InvalidStaffEmailException when the email address does not contain the configured staff
-   *                                    email prefix
-   * @throws DuplicatedStaffEmailException when a staff member with the same email address already
-   *                                       exists
-   * @throws DuplicatedEmployeeCodeException when a staff member with the same employee code already
-   *                                         exists
+   * @param name         nome completo do colaborador
+   * @param email        endereço de e-mail do colaborador
+   * @param role         papel concedido ao colaborador
+   * @param employeeCode código único do funcionário
+   * @param department   departamento do colaborador, podendo ser {@code null}
+   * @param hiredAt      data de contratação do colaborador
+   * @throws InvalidStaffEmailException quando o e-mail não contém o prefixo corporativo
+   *                                    configurado
+   * @throws DuplicatedStaffEmailException quando já existe um colaborador com o mesmo e-mail
+   * @throws DuplicatedEmployeeCodeException quando já existe um colaborador com o mesmo código
    */
   @Override
   @Transactional
@@ -86,7 +81,7 @@ public class RegisterStaffService implements RegisterStaffUseCase {
   }
 
   private void isValidStaff(String email, String employeeCode) {
-    if (!email.contains((emailPrefix))) {
+    if (!email.contains(emailPrefix)) {
       throw new InvalidStaffEmailException();
     }
 

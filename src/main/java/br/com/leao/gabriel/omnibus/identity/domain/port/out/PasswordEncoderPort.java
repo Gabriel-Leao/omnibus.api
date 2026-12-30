@@ -1,17 +1,17 @@
 package br.com.leao.gabriel.omnibus.identity.domain.port.out;
 
 /**
- * Output port for password encoding and verification.
+ * Port de saída para codificação e verificação de senhas.
  */
 public interface PasswordEncoderPort {
 
   /**
-   * Encodes a raw password.
+   * Codifica uma senha em texto claro.
    */
   String encode(String rawPassword);
 
   /**
-   * Checks whether a raw password matches an encoded password.
+   * Verifica se uma senha em texto claro corresponde a uma senha codificada.
    */
   boolean matches(String rawPassword, String encodedPassword);
 }

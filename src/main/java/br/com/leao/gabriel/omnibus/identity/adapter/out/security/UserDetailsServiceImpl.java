@@ -9,9 +9,9 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
 /**
- * Loads user data for Spring Security's authentication mechanism. From the domain's perspective
- * this is an outbound adapter: it is invoked by the security framework to fetch external data
- * needed to authenticate, not by application code.
+ * Carrega dados de usuário para o mecanismo de autenticação do Spring Security. Do ponto de vista
+ * do domínio, é um adaptador de saída: é invocado pelo framework de segurança para buscar os dados
+ * externos necessários à autenticação, e não pelo código de aplicação.
  */
 @Component
 @RequiredArgsConstructor
@@ -21,11 +21,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
   private final StaffRepositoryPort staffRepository;
 
   /**
-   * Loads the user details associated with an email address.
+   * Carrega os detalhes de usuário associados a um endereço de e-mail.
    *
-   * @param email the email address used for authentication
-   * @return the corresponding Spring Security user details
-   * @throws UsernameNotFoundException when no matching account exists
+   * @param email endereço de e-mail usado na autenticação
+   * @return os detalhes de usuário correspondentes do Spring Security
+   * @throws UsernameNotFoundException quando nenhuma conta correspondente é encontrada
    */
   @Override
   public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {

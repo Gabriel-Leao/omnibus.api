@@ -5,10 +5,10 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 /**
- * Request payload for authenticating with email and password.
+ * Payload de requisição para autenticação com e-mail e senha.
  *
- * @param email    the user's email address
- * @param password the user's password
+ * @param email    endereço de e-mail do usuário
+ * @param password senha do usuário
  */
 @Schema(description = "Authentication credentials")
 public record LoginRequest(

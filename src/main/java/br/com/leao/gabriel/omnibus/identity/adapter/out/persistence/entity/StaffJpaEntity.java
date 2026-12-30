@@ -14,7 +14,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * JPA entity representing the staff profile.
+ * Entidade JPA que representa o perfil de colaborador.
  */
 @Getter
 @Setter

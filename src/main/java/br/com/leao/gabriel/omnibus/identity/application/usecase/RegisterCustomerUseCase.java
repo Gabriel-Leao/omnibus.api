@@ -3,22 +3,22 @@ package br.com.leao.gabriel.omnibus.identity.application.usecase;
 import java.time.LocalDate;
 
 /**
- * Use case for registering a new customer account.
+ * Caso de uso para cadastro de uma nova conta de cliente.
  *
- * <p>Deliberately returns no result: whether the email was already registered or not, the caller
- * receives no distinguishable outcome, preventing user enumeration via the registration endpoint's
- * response.
+ * <p>Deliberadamente não retorna resultado: independentemente de o e-mail já estar cadastrado, o
+ * chamador não recebe uma resposta diferenciável, evitando enumeração de usuários pelo endpoint de
+ * cadastro.
  */
 public interface RegisterCustomerUseCase {
 
   /**
-   * Registers a new customer account.
+   * Cadastra uma nova conta de cliente.
    *
-   * @param name        the customer's name
-   * @param email       the customer's email address
-   * @param rawPassword the customer's plain-text password
-   * @param birthDate   the customer's date of birth
-   * @param photoUrl    the customer's optional profile photo URL
+   * @param name        nome do cliente
+   * @param email       endereço de e-mail do cliente
+   * @param rawPassword senha em texto claro do cliente
+   * @param birthDate   data de nascimento do cliente
+   * @param photoUrl    URL opcional da foto de perfil do cliente
    */
   void execute(String name, String email, String rawPassword, LocalDate birthDate, String photoUrl);
 }

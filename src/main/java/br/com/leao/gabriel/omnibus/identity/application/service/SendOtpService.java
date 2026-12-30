@@ -1,7 +1,6 @@
 package br.com.leao.gabriel.omnibus.identity.application.service;
 
 import br.com.leao.gabriel.omnibus.identity.application.usecase.SendOtpUseCase;
-import br.com.leao.gabriel.omnibus.identity.domain.exception.ResendCooldownActiveException;
 import br.com.leao.gabriel.omnibus.identity.domain.model.TokenType;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.CustomerRepositoryPort;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.UserTokenRepositoryPort;
@@ -12,7 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Handles requests to send verification OTPs to customers.
+ * Trata solicitações de envio de OTPs de verificação para clientes.
  */
 @Service
 @RequiredArgsConstructor
@@ -24,10 +23,15 @@ public class SendOtpService implements SendOtpUseCase {
   private final UserTokenRepositoryPort userTokenRepository;
 
   /**
-   * Sends a verification OTP when the customer is eligible and the resend cooldown has elapsed.
+   * Envia um OTP de verificação quando o cliente é elegível, o cooldown de reenvio já decorreu e o
+   * limite diário de emissões não foi excedido.
    *
-   * @param email     the customer's email address
-   * @param tokenType the purpose of the OTP
+   * <p>Todos os cenários sem envio (e-mail desconhecido, status inelegível, cooldown ativo ou
+   * limite diário esgotado) retornam silenciosamente para impedir enumeração de contas nos
+   * endpoints públicos.
+   *
+   * @param email     endereço de e-mail do cliente
+   * @param tokenType finalidade do OTP
    */
   @Override
   @Transactional
@@ -48,16 +52,19 @@ public class SendOtpService implements SendOtpUseCase {
         userTokenRepository.findLatestByUserIdAndType(customer.getId(), tokenType).orElse(null);
 
     if (token != null && !token.isResendAllowed()) {
-      throw new ResendCooldownActiveException();
+      return;
     }
 
-    var otp = verificationTokenIssuer.issue(customer.getId(), tokenType);
+    var otp = verificationTokenIssuer.tryIssue(customer.getId(), tokenType);
+    if (otp.isEmpty()) {
+      return;
+    }
 
     eventPublisher.publishEvent(
         new OtpIssuedEvent(
             customer.getEmail(),
             customer.getName(),
-            otp,
+            otp.get(),
             tokenType.getEmailSubject(),
             tokenType.getEmailTag()));
   }

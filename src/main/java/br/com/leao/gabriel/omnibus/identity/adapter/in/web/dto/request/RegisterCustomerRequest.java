@@ -12,14 +12,14 @@ import java.time.LocalDate;
 import org.hibernate.validator.constraints.URL;
 
 /**
- * Represents and validates the data required to register a customer.
+ * Representa e valida os dados necessários para cadastrar um cliente.
  *
- * @param name            the name
- * @param email           the email
- * @param password        the password
- * @param confirmPassword the confirmPassword
- * @param birthDate       the birthDate
- * @param photoUrl        the photoUrl
+ * @param name            nome completo
+ * @param email           endereço de e-mail
+ * @param password        senha
+ * @param confirmPassword confirmação da senha
+ * @param birthDate       data de nascimento
+ * @param photoUrl        URL pública da foto de perfil
  */
 @PasswordMatches
 @Schema(description = "Data required to register a customer")

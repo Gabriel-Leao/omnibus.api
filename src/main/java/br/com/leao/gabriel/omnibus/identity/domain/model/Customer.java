@@ -6,7 +6,7 @@ import java.util.Objects;
 import lombok.Getter;
 
 /**
- * Domain model representing a customer account.
+ * Modelo de domínio que representa uma conta de cliente.
  */
 @Getter
 public class Customer extends UserAccount {
@@ -40,7 +40,7 @@ public class Customer extends UserAccount {
   }
 
   /**
-   * Creates a new customer in the pending activation state.
+   * Cria um novo cliente no estado de ativação pendente.
    */
   public static Customer register(
       String name, String email, String passwordHash, LocalDate birthDate, String photoUrl) {
@@ -58,7 +58,7 @@ public class Customer extends UserAccount {
   }
 
   /**
-   * Reconstructs a customer from persisted data.
+   * Reconstrói um cliente a partir dos dados persistidos.
    */
   public static Customer reconstruct(
       String id,
@@ -96,10 +96,10 @@ public class Customer extends UserAccount {
   }
 
   /**
-   * Checks whether this customer can use an OTP of the supplied type.
+   * Verifica se este cliente pode utilizar um OTP do tipo informado.
    *
-   * @param tokenType the OTP purpose to check
-   * @return {@code true} when the customer is eligible to use the OTP
+   * @param tokenType finalidade do OTP a ser verificada
+   * @return {@code true} quando o cliente estiver elegível para usar o OTP
    */
   public boolean canUseOtp(TokenType tokenType) {
     return switch (tokenType) {
@@ -109,10 +109,10 @@ public class Customer extends UserAccount {
   }
 
   /**
-   * Returns a copy of this customer with a new password hash.
+   * Retorna uma cópia deste cliente com um novo hash de senha.
    *
-   * @param passwordHash the new password hash
-   * @return the customer with the updated password
+   * @param passwordHash o novo hash de senha
+   * @return o cliente com a senha atualizada
    */
   public Customer changePassword(String passwordHash) {
     Objects.requireNonNull(passwordHash, "Password hash must not be null");
@@ -131,7 +131,7 @@ public class Customer extends UserAccount {
   }
 
   /**
-   * Returns a copy of this customer transitioned to {@link UserStatus#ACTIVE}.
+   * Retorna uma cópia deste cliente com transição para {@link UserStatus#ACTIVE}.
    */
   public Customer activate() {
     if (getStatus() != UserStatus.PENDING_ACTIVATION) {
@@ -151,7 +151,7 @@ public class Customer extends UserAccount {
   }
 
   /**
-   * Creates a customer instance marked as pending deletion.
+   * Cria uma instância de cliente marcada como pendente de exclusão.
    */
   public Customer requestDeletion() {
     return new Customer(
@@ -168,9 +168,9 @@ public class Customer extends UserAccount {
   }
 
   /**
-   * Returns whether this customer account is active.
+   * Retorna se esta conta de cliente está ativa.
    *
-   * @return {@code true} when the account is active
+   * @return {@code true} quando a conta estiver ativa
    */
   public boolean isActivated() {
     return UserStatus.ACTIVE.equals(getStatus());

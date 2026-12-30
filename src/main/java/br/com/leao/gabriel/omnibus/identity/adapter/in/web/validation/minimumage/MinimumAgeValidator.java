@@ -6,16 +6,16 @@ import java.time.LocalDate;
 import java.time.Period;
 
 /**
- * Validates that a birthdate satisfies a configured minimum age.
+ * Valida se uma data de nascimento satisfaz uma idade mínima configurada.
  */
 public class MinimumAgeValidator implements ConstraintValidator<MinimumAge, LocalDate> {
 
   private int minimumAge;
 
   /**
-   * Initialises the validator with the configured minimum age.
+   * Inicializa o validador com a idade mínima configurada.
    *
-   * @param constraintAnnotation the validation constraint configuration
+   * @param constraintAnnotation configuração da constraint de validação
    */
   @Override
   public void initialize(MinimumAge constraintAnnotation) {
@@ -23,7 +23,7 @@ public class MinimumAgeValidator implements ConstraintValidator<MinimumAge, Loca
   }
 
   /**
-   * Checks whether the supplied birthdate satisfies the minimum age.
+   * Verifica se a data de nascimento informada atende à idade mínima.
    */
   @Override
   public boolean isValid(LocalDate birthDate, ConstraintValidatorContext context) {

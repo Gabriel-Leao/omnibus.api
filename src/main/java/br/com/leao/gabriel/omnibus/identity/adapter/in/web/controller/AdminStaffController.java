@@ -20,11 +20,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Handles the staff administration endpoints: registering staff accounts and activating them.
+ * Trata os endpoints administrativos de colaboradores: cadastro e ativação de contas de staff.
  *
- * <p>Registration is restricted to administrators. Activation is deliberately open to
- * unauthenticated callers, because the person activating the account has no credentials yet; the
- * only proof required is the single-use token delivered by email.
+ * <p>O cadastro é restrito a administradores. A ativação é deliberadamente aberta a chamadores não
+ * autenticados, pois a pessoa ainda não possui credenciais; a única prova exigida é o token de uso
+ * único entregue por e-mail.
  */
 @RestController
 @RequestMapping("admin/staff")
@@ -36,14 +36,14 @@ public class AdminStaffController {
   private final ActivateStaffUseCase activateStaffUseCase;
 
   /**
-   * Registers a staff member on behalf of an administrator.
+   * Cadastra um colaborador em nome de um administrador.
    *
-   * <p>The account is created without a password, in the pending activation state, and an
-   * activation link is emailed to the new staff member. Access is limited to callers holding the
-   * {@code ADMIN} role, enforced by {@code @PreAuthorize}.
+   * <p>A conta é criada sem senha, no estado de ativação pendente, e um link de ativação é enviado
+   * por e-mail ao novo colaborador. O acesso é limitado a chamadores com o papel {@code ADMIN},
+   * garantido por {@code @PreAuthorize}.
    *
-   * @param registerStaffRequest the staff member's data
-   * @return {@code 201 Created} with a confirmation message
+   * @param registerStaffRequest dados do colaborador
+   * @return {@code 201 Created} com uma mensagem de confirmação
    */
   @PreAuthorize("hasRole('ADMIN')")
   @PostMapping("/register")
@@ -62,14 +62,14 @@ public class AdminStaffController {
   }
 
   /**
-   * Activates a staff account using the token received by email and sets its password.
+   * Ativa uma conta de colaborador usando o token recebido por e-mail e define sua senha.
    *
-   * <p>The token is single use. An unknown, expired, already used or non-staff token is rejected
-   * with an {@code InvalidActivationTokenException}, with the same message in every case so that
-   * the response does not reveal which one applied.
+   * <p>O token é de uso único. Um token desconhecido, expirado, já utilizado ou não pertencente a
+   * um colaborador é rejeitado com {@code InvalidActivationTokenException}, com a mesma mensagem em
+   * todos os casos para não revelar o motivo específico.
    *
-   * @param request the activation token together with the chosen password and its confirmation
-   * @return {@code 204 No Content} when the account has been activated
+   * @param request o token de ativação junto com a senha escolhida e sua confirmação
+   * @return {@code 204 No Content} quando a conta for ativada
    */
   @PostMapping("/activate")
   @Operation(

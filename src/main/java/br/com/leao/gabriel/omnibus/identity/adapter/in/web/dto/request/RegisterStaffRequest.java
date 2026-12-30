@@ -11,14 +11,14 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 /**
- * Represents and validates the data required to register a staff member.
+ * Representa e valida os dados necessários para cadastrar um colaborador.
  *
- * @param name         the name
- * @param email        the email
- * @param role         the role
- * @param employeeCode the employeeCode
- * @param department   the department
- * @param hiredAt      the hiredAt
+ * @param name         nome completo
+ * @param email        endereço de e-mail corporativo
+ * @param role         papel do colaborador
+ * @param employeeCode código único do funcionário
+ * @param department   departamento do colaborador
+ * @param hiredAt      data de contratação
  */
 @Schema(description = "Data required to register a staff member")
 public record RegisterStaffRequest(

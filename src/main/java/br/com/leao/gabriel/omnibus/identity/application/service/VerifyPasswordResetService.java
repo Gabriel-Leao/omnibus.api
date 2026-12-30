@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Handles verification of password reset OTPs and issuance of reset tokens.
+ * Trata a verificação de OTPs de redefinição de senha e a emissão de tokens de reset.
  */
 @Service
 @RequiredArgsConstructor
@@ -20,11 +20,11 @@ public class VerifyPasswordResetService implements VerifyPasswordResetUseCase {
   private final JwtTokenIssuerPort tokenIssuer;
 
   /**
-   * Verifies a password reset OTP and issues a password reset token.
+   * Verifica um OTP de redefinição de senha e emite um token de redefinição.
    *
-   * @param email the customer's email address
-   * @param code  the submitted verification code
-   * @return a password reset token
+   * @param email endereço de e-mail do cliente
+   * @param code  código de verificação informado
+   * @return um token de redefinição de senha
    */
   @Override
   @Transactional(

@@ -7,13 +7,13 @@ import java.time.OffsetDateTime;
 import java.util.List;
 
 /**
- * Represents the error response returned by the web layer.
+ * Representa a resposta de erro retornada pela camada web.
  *
- * @param timestamp   the date and time when the error occurred
- * @param status      the HTTP status code
- * @param message     the error message
- * @param traceId     the unique identifier used to trace the request
- * @param fieldErrors the validation errors associated with specific fields
+ * @param timestamp   data e hora em que o erro ocorreu
+ * @param status      código de status HTTP
+ * @param message     mensagem de erro
+ * @param traceId     identificador único usado para rastrear a requisição
+ * @param fieldErrors erros de validação associados a campos específicos
  */
 @JsonInclude(Include.NON_EMPTY)
 @Schema(description = "Standardised API error response")
@@ -27,10 +27,10 @@ public record ErrorResponseDto(
         List<FieldErrorDto> fieldErrors) {
 
   /**
-   * Represents a validation error associated with a specific field.
+   * Representa um erro de validação associado a um campo específico.
    *
-   * @param field   the name of the field that caused the validation error
-   * @param message the validation error message
+   * @param field   nome do campo que causou o erro de validação
+   * @param message mensagem de erro de validação
    */
   @Schema(description = "Validation error associated with a field")
   public record FieldErrorDto(

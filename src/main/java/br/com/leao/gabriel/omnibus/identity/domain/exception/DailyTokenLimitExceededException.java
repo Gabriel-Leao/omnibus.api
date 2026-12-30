@@ -3,12 +3,12 @@ package br.com.leao.gabriel.omnibus.identity.domain.exception;
 import br.com.leao.gabriel.omnibus.kernel.adapter.domain.exception.ConflictException;
 
 /**
- * Thrown when a user has requested more verification codes than allowed within 24 hours.
+ * Lançada quando um usuário solicita mais códigos de verificação do que o permitido em 24 horas.
  */
 public class DailyTokenLimitExceededException extends ConflictException {
 
   /**
-   * Creates the exception with a generic message; does not reveal the configured limit.
+   * Cria a exceção com mensagem genérica, sem revelar o limite configurado.
    */
   public DailyTokenLimitExceededException() {
     super("Too many verification codes requested; try again later");

@@ -18,13 +18,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Activates staff accounts that an administrator has created, using the single-use token delivered
- * by email.
+ * Ativa contas de colaboradores criadas por um administrador usando o token de uso único enviado
+ * por e-mail.
  *
- * <p>Activation is the point at which the staff member sets their own password. Because only the
- * hash of a token is stored, the service resolves the token by its hash, then confirms that its
- * owner is a staff account still awaiting activation before applying any change. The token is
- * revoked in the same transaction, so a second attempt with the same link fails.
+ * <p>A ativação é o momento em que o colaborador define a própria senha. Como apenas o hash do
+ * token é armazenado, o serviço localiza o token pelo hash e confirma que seu titular é um
+ * colaborador ainda aguardando ativação antes de aplicar qualquer alteração. O token é revogado na
+ * mesma transação, fazendo com que uma segunda tentativa com o mesmo link falhe.
  */
 @Service
 @RequiredArgsConstructor
@@ -37,22 +37,21 @@ public class ActivateStaffService implements ActivateStaffUseCase {
   private final ApplicationEventPublisher eventPublisher;
 
   /**
-   * Validates the activation token, sets the staff member's password and activates the account.
+   * Valida o token de ativação, define a senha do colaborador e ativa a conta.
    *
-   * <p>The token is looked up by hash among the active {@code ACCOUNT_ACTIVATION} tokens. Its owner
-   * must exist as a staff member and still be in the pending activation state. The token is then
-   * revoked, the account is saved as active with the encoded password, and a {@link
-   * StaffRegisterEvent} is published so that the welcome email is sent once the transaction
-   * commits.
+   * <p>O token é buscado pelo hash entre os tokens ativos do tipo {@code ACCOUNT_ACTIVATION}. Seu
+   * titular deve existir como colaborador e ainda estar pendente de ativação. Em seguida, o token é
+   * revogado, a conta é salva como ativa com a senha codificada e um {@link StaffRegisterEvent} é
+   * publicado para envio do e-mail de boas-vindas após o commit.
    *
-   * <p>Every failure raises the same exception, so a caller cannot tell whether the token never
-   * existed, has expired, was already used, or belongs to a different kind of account. Everything
-   * runs in one transaction: if any step fails, the token is not consumed.
+   * <p>Todas as falhas lançam a mesma exceção, impedindo que o chamador descubra se o token nunca
+   * existiu, expirou, já foi usado ou pertence a outro tipo de conta. Tudo roda em uma única
+   * transação: se qualquer etapa falhar, o token não é consumido.
    *
-   * @param token       the plain-text activation token received by email
-   * @param rawPassword the plain-text password chosen by the staff member
-   * @throws InvalidActivationTokenException when the token is unknown, expired, already used, or
-   *                                         does not belong to a staff account awaiting activation
+   * @param token       token de ativação em texto claro recebido por e-mail
+   * @param rawPassword senha em texto claro escolhida pelo colaborador
+   * @throws InvalidActivationTokenException quando o token é desconhecido, expirado, já usado ou
+   *                                         não pertence a um colaborador aguardando ativação
    */
   @Override
   @Transactional

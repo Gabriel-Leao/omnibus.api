@@ -1,17 +1,17 @@
 package br.com.leao.gabriel.omnibus.identity.domain.port.out;
 
 /**
- * Output port for generating and hashing one-time verification codes.
+ * Port de saída para geração e hashing de códigos de verificação de uso único.
  */
 public interface OtpGeneratorPort {
 
   /**
-   * Generates a random 6-digit numeric code suitable for display to the user.
+   * Gera um código numérico aleatório de 6 dígitos adequado para exibição ao usuário.
    */
   String generateCode();
 
   /**
-   * Computes a stable, one-way hash of a code, for safe storage.
+   * Calcula um hash estável e unidirecional de um código para armazenamento seguro.
    */
   String hash(String code);
 }

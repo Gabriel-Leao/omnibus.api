@@ -3,9 +3,9 @@ package br.com.leao.gabriel.omnibus.identity.adapter.in.web.dto.response;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Response payload carrying a signed JWT password reset token.
+ * Payload de resposta contendo um token JWT temporário para redefinição de senha.
  *
- * @param passwordResetToken the signed password reset token
+ * @param passwordResetToken token de redefinição de senha assinado
  */
 @Schema(description = "Token JWT temporário para redefinir a senha")
 public record PasswordResetTokenResponse(

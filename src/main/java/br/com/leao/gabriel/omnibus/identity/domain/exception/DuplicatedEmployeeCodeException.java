@@ -3,12 +3,12 @@ package br.com.leao.gabriel.omnibus.identity.domain.exception;
 import br.com.leao.gabriel.omnibus.kernel.adapter.domain.exception.ConflictException;
 
 /**
- * Thrown when a staff member is registered with an employee code that is already in use.
+ * Lançada ao tentar cadastrar um colaborador com um código de funcionário já em uso.
  */
 public class DuplicatedEmployeeCodeException extends ConflictException {
 
   /**
-   * Creates the exception with a fixed message.
+   * Cria a exceção com mensagem fixa.
    */
   public DuplicatedEmployeeCodeException() {
     super("An employee with the same code already exists");

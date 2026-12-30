@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * Handles exceptions raised by the web layer and converts them into HTTP responses.
+ * Trata exceções lançadas pela camada web e as converte em respostas HTTP.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -28,7 +28,7 @@ public class GlobalExceptionHandler {
   private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
   /**
-   * Handles validation errors raised by request argument validation.
+   * Trata erros de validação lançados na validação de argumentos da requisição.
    */
   @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<ErrorResponseDto> handleValidation(
@@ -45,7 +45,7 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * Handles requests with malformed JSON bodies.
+   * Trata requisições com corpo JSON malformado.
    */
   @ExceptionHandler(HttpMessageNotReadableException.class)
   public ResponseEntity<ErrorResponseDto> handleMalformedJson(HttpServletRequest request) {
@@ -56,7 +56,7 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * Handles not-found domain exceptions.
+   * Trata exceções de domínio de recurso não encontrado.
    */
   @ExceptionHandler(NotFoundException.class)
   public ResponseEntity<ErrorResponseDto> handleNotFound(
@@ -68,7 +68,7 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * Handles domain conflict exceptions.
+   * Trata exceções de conflito de domínio.
    */
   @ExceptionHandler(ConflictException.class)
   public ResponseEntity<ErrorResponseDto> handleConflict(
@@ -80,7 +80,7 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * Handles forbidden domain exceptions.
+   * Trata exceções de domínio de operação proibida.
    */
   @ExceptionHandler(ForbiddenException.class)
   public ResponseEntity<ErrorResponseDto> handleForbidden(
@@ -92,7 +92,7 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * Handles business rule violation exceptions.
+   * Trata exceções de violação de regra de negócio.
    */
   @ExceptionHandler(BusinessRuleViolationException.class)
   public ResponseEntity<ErrorResponseDto> handleBusinessRule(
@@ -104,8 +104,8 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * Handles database constraint violations (e.g. unique-index races) as a safety net for cases that
-   * slip past the application-level locking/validation.
+   * Trata violações de restrições do banco de dados (ex.: corridas em índice único) como rede de
+   * segurança para casos que passem pelas travas/validações da aplicação.
    */
   @ExceptionHandler(DataIntegrityViolationException.class)
   public ResponseEntity<ErrorResponseDto> handleDataIntegrityViolation(
@@ -113,11 +113,11 @@ public class GlobalExceptionHandler {
 
     log.warn("Data integrity violation on {}: {}", request.getRequestURI(), ex.getMessage());
 
-    return build(HttpStatus.CONFLICT, "Solicitação já em andamento; tente novamente", List.of());
+    return build(HttpStatus.CONFLICT, "Request already in progress; please try again", List.of());
   }
 
   /**
-   * Handles invalid argument exceptions.
+   * Trata exceções de argumento inválido.
    */
   @ExceptionHandler(IllegalArgumentException.class)
   public ResponseEntity<ErrorResponseDto> handleIllegalArgument(
@@ -129,7 +129,7 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * Handles unexpected exceptions.
+   * Trata exceções inesperadas.
    */
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ErrorResponseDto> handleUnexpected(

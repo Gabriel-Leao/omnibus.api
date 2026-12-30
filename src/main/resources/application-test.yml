@@ -7,3 +7,6 @@ spring:
 
   mail:
     from: test@omnibus.com
+
+jwt:
+  secret: test-only-jwt-secret-with-at-least-32-bytes-length

@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Handles authentication and customer registration endpoints.
+ * Trata os endpoints de autenticação e cadastro de clientes.
  */
 @RestController
 @RequestMapping("/auth")
@@ -39,16 +39,16 @@ public class AuthController {
   private final SendOtpUseCase sendOtpUseCase;
 
   /**
-   * Authenticates a customer or staff member and issues a JWT access token.
+   * Autentica um cliente ou colaborador e emite um token de acesso JWT.
    *
-   * @param request the login credentials
-   * @return {@code 200 OK} with the issued access token
+   * @param request credenciais de login
+   * @return {@code 200 OK} com o token de acesso emitido
    */
   @PostMapping("/login")
   @Operation(summary = "Authenticates a user", description = "Returns a JWT access token.")
   @ApiResponses({
-    @ApiResponse(responseCode = "200", description = "Authentication realizada com sucesso"),
-    @ApiResponse(responseCode = "401", description = "Invalid credentials")
+    @ApiResponse(responseCode = "200", description = "Authentication successful"),
+    @ApiResponse(responseCode = "403", description = "Invalid credentials")
   })
   public ResponseEntity<AccessTokenResponse> login(@Valid @RequestBody LoginRequest request) {
     String accessToken = loginUseCase.execute(request.email(), request.password());
@@ -56,12 +56,12 @@ public class AuthController {
   }
 
   /**
-   * Accepts a registration request. The response is intentionally identical whether the email
-   * address was already registered, to prevent user enumeration; the actual outcome is communicated
-   * exclusively by email.
+   * Aceita uma solicitação de cadastro. A resposta é intencionalmente idêntica quer o e-mail já
+   * esteja cadastrado ou não, prevenindo enumeração de usuários; o resultado real é comunicado
+   * exclusivamente por e-mail.
    *
-   * @param requestData the registration data, already validated by Bean Validation
-   * @return {@code 202 Accepted} with a generic confirmation message
+   * @param requestData dados de cadastro já validados por Bean Validation
+   * @return {@code 202 Accepted} com mensagem genérica de confirmação
    */
   @PostMapping("/register")
   @Operation(
@@ -80,10 +80,10 @@ public class AuthController {
   }
 
   /**
-   * Activates a customer account using the one-time code sent by email during registration.
+   * Ativa uma conta de cliente usando o código de uso único enviado por e-mail no cadastro.
    *
-   * @param request the email and verification code
-   * @return {@code 200 OK} with the issued access token
+   * @param request e-mail e código de verificação
+   * @return {@code 200 OK} com o token de acesso emitido
    */
   @PostMapping("/activate")
   @Operation(
@@ -91,7 +91,7 @@ public class AuthController {
       description = "Validates the code received by email.")
   @ApiResponses({
     @ApiResponse(responseCode = "200", description = "Account activated successfully"),
-    @ApiResponse(responseCode = "400", description = "Invalid or expired code")
+    @ApiResponse(responseCode = "403", description = "Invalid or expired code")
   })
   public ResponseEntity<AccessTokenResponse> activate(
       @Valid @RequestBody VerifyCodeRequest request) {
@@ -100,15 +100,15 @@ public class AuthController {
   }
 
   /**
-   * Resends the account activation code to the requested email address.
+   * Reenvia o código de ativação de conta para o endereço de e-mail informado.
    *
-   * <p>The response is intentionally identical whether the email address is associated with
-   * a customer, to prevent user enumeration; the actual outcome is communicated exclusively by
-   * email.
+   * <p>A resposta é intencionalmente idêntica independentemente de o e-mail estar associado a um
+   * cliente, prevenindo enumeração de usuários; o resultado real é comunicado exclusivamente por
+   * e-mail.
    *
-   * @param request the email address for which the activation code should be resent, already
-   *                validated by Bean Validation
-   * @return {@code 202 Accepted} with a generic confirmation message
+   * @param request endereço de e-mail para o qual o código deve ser reenviado, já validado por Bean
+   *                Validation
+   * @return {@code 202 Accepted} com mensagem genérica de confirmação
    */
   @PostMapping("/resend-activation")
   @Operation(summary = "Resends the account activation code")

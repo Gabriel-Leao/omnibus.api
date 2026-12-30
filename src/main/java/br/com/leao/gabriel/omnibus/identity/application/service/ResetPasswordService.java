@@ -3,30 +3,30 @@ package br.com.leao.gabriel.omnibus.identity.application.service;
 import br.com.leao.gabriel.omnibus.identity.application.usecase.ResetPasswordUseCase;
 import br.com.leao.gabriel.omnibus.identity.domain.exception.CustomerNotFoundException;
 import br.com.leao.gabriel.omnibus.identity.domain.port.out.CustomerRepositoryPort;
+import br.com.leao.gabriel.omnibus.identity.domain.port.out.PasswordEncoderPort;
 import br.com.leao.gabriel.omnibus.identity.event.PasswordResetCompletedEvent;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Handles password reset operations after a valid reset token has been verified.
+ * Trata operações de redefinição de senha após a verificação de um token de reset válido.
  */
 @Service
 @RequiredArgsConstructor
 public class ResetPasswordService implements ResetPasswordUseCase {
 
   private final CustomerRepositoryPort customerRepository;
-  private final PasswordEncoder passwordEncoder;
+  private final PasswordEncoderPort passwordEncoder;
   private final ApplicationEventPublisher eventPublisher;
 
   /**
-   * Changes the customer password after a valid password reset request.
+   * Altera a senha do cliente após uma solicitação válida de redefinição de senha.
    *
-   * @param userId      the customer's identifier
-   * @param newPassword the new plain-text password
+   * @param userId      identificador do cliente
+   * @param newPassword nova senha em texto claro
    */
   @Override
   @Transactional

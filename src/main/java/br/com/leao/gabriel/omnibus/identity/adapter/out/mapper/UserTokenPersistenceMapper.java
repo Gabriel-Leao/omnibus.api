@@ -6,13 +6,13 @@ import java.util.UUID;
 import org.mapstruct.Mapper;
 
 /**
- * Maps between {@link UserToken} and {@link UserTokenJpaEntity}.
+ * Mapeia entre {@link UserToken} e {@link UserTokenJpaEntity}.
  */
 @Mapper(componentModel = "spring")
 public interface UserTokenPersistenceMapper {
 
   /**
-   * Converts a domain {@link UserToken} into its JPA entity representation.
+   * Converte um {@link UserToken} de domínio em sua representação de entidade JPA.
    */
   default UserTokenJpaEntity toEntity(UserToken token) {
     return UserTokenJpaEntity.builder()
@@ -31,7 +31,7 @@ public interface UserTokenPersistenceMapper {
   }
 
   /**
-   * Converts a {@link UserTokenJpaEntity} into its domain representation.
+   * Converte uma {@link UserTokenJpaEntity} em sua representação de domínio.
    */
   default UserToken toDomain(UserTokenJpaEntity entity) {
     return UserToken.reconstruct(

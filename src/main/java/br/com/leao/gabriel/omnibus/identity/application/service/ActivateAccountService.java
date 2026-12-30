@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Handles customer account activation and access token issuance.
+ * Trata a ativação de contas de clientes e a emissão do token de acesso.
  */
 @Service
 @RequiredArgsConstructor
@@ -27,11 +27,11 @@ public class ActivateAccountService implements ActivateAccountUseCase {
   private final ApplicationEventPublisher eventPublisher;
 
   /**
-   * Activates a customer account and issues an access token.
+   * Ativa uma conta de cliente e emite um token de acesso.
    *
-   * @param email the customer's email address
-   * @param code  the submitted activation code
-   * @return a signed access token
+   * @param email endereço de e-mail do cliente
+   * @param code  código de ativação informado
+   * @return um token de acesso assinado
    */
   @Override
   @Transactional(

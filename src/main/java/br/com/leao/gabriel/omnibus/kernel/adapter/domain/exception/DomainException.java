@@ -1,14 +1,14 @@
 package br.com.leao.gabriel.omnibus.kernel.adapter.domain.exception;
 
 /**
- * Base exception for domain-level errors.
+ * Exceção base para erros de domínio.
  */
 public abstract class DomainException extends RuntimeException {
 
   /**
-   * Creates a domain exception with the given message.
+   * Cria uma exceção de domínio com a mensagem fornecida.
    *
-   * @param message the detail message describing the error
+   * @param message mensagem detalhada descrevendo o erro
    */
   protected DomainException(String message) {
     super(message);

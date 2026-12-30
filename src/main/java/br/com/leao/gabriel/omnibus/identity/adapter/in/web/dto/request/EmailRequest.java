@@ -5,9 +5,9 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 /**
- * Request payload containing an email address.
+ * Payload de requisição contendo um endereço de e-mail.
  *
- * @param email the email address
+ * @param email endereço de e-mail
  */
 @Schema(description = "Request containing an email address")
 public record EmailRequest(

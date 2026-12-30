@@ -6,17 +6,17 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
- * Spring Data repository for customer persistence.
+ * Repositório Spring Data para persistência de clientes.
  */
 public interface CustomerJpaRepository extends JpaRepository<CustomerJpaEntity, UUID> {
 
   /**
-   * Finds a customer entity by email address.
+   * Busca uma entidade de cliente pelo endereço de e-mail.
    */
   Optional<CustomerJpaEntity> findByEmail(String email);
 
   /**
-   * Checks whether a customer entity exists with the given email.
+   * Verifica se existe uma entidade de cliente com o e-mail informado.
    */
   boolean existsByEmail(String email);
 }

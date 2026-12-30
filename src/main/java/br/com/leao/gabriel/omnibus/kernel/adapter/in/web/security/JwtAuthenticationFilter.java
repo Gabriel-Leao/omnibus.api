@@ -17,10 +17,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Inbound adapter that intercepts every request and extracts a JWT from the {@code Authorization}
- * header (if present), validates it, and populates the {@link SecurityContextHolder} so downstream
- * authorisation checks (e.g. {@code @PreAuthorize}) have access to the caller's identity and
- * authorities.
+ * Adaptador de entrada que intercepta cada requisição, extrai um JWT do cabeçalho {@code
+ * Authorization} (quando presente), valida o token e popula o {@link SecurityContextHolder} para
+ * que checagens de autorização posteriores (ex.: {@code @PreAuthorize}) tenham acesso à identidade
+ * e às authorities do chamador.
  */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -30,28 +30,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   private final JwtTokenParser tokenParser;
 
   /**
-   * Creates the JWT authentication filter with the supplied token parser.
+   * Cria o filtro de autenticação JWT com o parser de tokens fornecido.
    */
   public JwtAuthenticationFilter(JwtTokenParser tokenParser) {
     this.tokenParser = tokenParser;
   }
 
   /**
-   * Authenticates the request from its bearer token, when one is present, and then continues the
-   * filter chain.
+   * Autentica a requisição a partir do token bearer, quando presente, e prossegue com a cadeia de
+   * filtros.
    *
-   * <p>An invalid, expired or malformed token clears the security context instead of rejecting the
-   * request here. Whether an anonymous caller may reach the endpoint is decided later, by the
-   * authorisation rules.
+   * <p>Um token inválido, expirado ou malformado limpa o contexto de segurança em vez de rejeitar a
+   * requisição aqui. Se um chamador anônimo pode ou não acessar o endpoint é decidido depois, pelas
+   * regras de autorização.
    *
-   * <p>A token that carries the {@code PASSWORD_RESET} authority must also declare the matching
-   * purpose claim; otherwise it is treated as invalid.
+   * <p>Um token que carrega a authority {@code PASSWORD_RESET} também precisa declarar a claim de
+   * propósito correspondente; caso contrário, é tratado como inválido.
    *
-   * @param request     the incoming HTTP request
-   * @param response    the HTTP response
-   * @param filterChain the remaining filter chain
-   * @throws ServletException if the remaining chain fails
-   * @throws IOException if an I/O error occurs while processing the request
+   * @param request     a requisição HTTP recebida
+   * @param response    a resposta HTTP
+   * @param filterChain o restante da cadeia de filtros
+   * @throws ServletException se o restante da cadeia falhar
+   * @throws IOException se ocorrer erro de E/S ao processar a requisição
    */
   @Override
   protected void doFilterInternal(

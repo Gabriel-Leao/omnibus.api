@@ -1,29 +1,30 @@
 package br.com.leao.gabriel.omnibus.identity.domain.port.out;
 
 /**
- * Output port for generating and hashing high-entropy activation tokens.
+ * Port de saída para geração e hashing de tokens de ativação de alta entropia.
  *
- * <p>This is the counterpart of {@link OtpGeneratorPort} for credentials that are delivered as
- * links rather than typed in by hand. They are long enough to be unguessable, so brute-force
- * guessing is not a practical concern. As with one-time codes, only the hash is ever stored.
+ * <p>É o equivalente de {@link OtpGeneratorPort} para credenciais entregues como links em vez de
+ * digitadas manualmente. Elas são longas o suficiente para serem impossíveis de adivinhar, então
+ * força bruta não é uma preocupação prática. Assim como nos códigos de uso único, apenas o hash é
+ * armazenado.
  */
 public interface ActivationTokenGeneratorPort {
 
   /**
-   * Generates a random, URL-safe token suitable for embedding in a link.
+   * Gera um token aleatório e seguro para URLs, adequado para uso em links.
    *
-   * @return the plain-text token, which must be delivered to the user and never stored
+   * @return o token em texto claro, que deve ser entregue ao usuário e nunca armazenado
    */
   String generateToken();
 
   /**
-   * Computes a stable, one-way hash of a token, for safe storage and lookup.
+   * Calcula um hash estável e unidirecional de um token para armazenamento e busca seguros.
    *
-   * <p>The same input always produces the same output, which is what allows a token received in a
-   * link to be matched against the stored hash.
+   * <p>A mesma entrada sempre produz a mesma saída, permitindo comparar um token recebido em um
+   * link com o hash persistido.
    *
-   * @param token the plain-text token to hash
-   * @return the hash of the token
+   * @param token o token em texto claro a ser convertido em hash
+   * @return o hash do token
    */
   String hash(String token);
 }

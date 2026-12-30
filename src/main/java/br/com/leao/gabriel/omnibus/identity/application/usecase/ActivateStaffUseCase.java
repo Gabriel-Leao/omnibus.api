@@ -3,20 +3,20 @@ package br.com.leao.gabriel.omnibus.identity.application.usecase;
 import br.com.leao.gabriel.omnibus.identity.domain.exception.InvalidActivationTokenException;
 
 /**
- * Use case for activating a staff account that an administrator has created.
+ * Caso de uso para ativação de uma conta de colaborador criada por um administrador.
  */
 public interface ActivateStaffUseCase {
 
   /**
-   * Activates the staff account associated with the given token and sets its password.
+   * Ativa a conta de colaborador associada ao token informado e define sua senha.
    *
-   * <p>On success the token is revoked, so it cannot be used again, and the staff member is
-   * notified that the registration is complete.
+   * <p>Em caso de sucesso, o token é revogado para impedir reutilização e o colaborador é
+   * notificado de que o cadastro foi concluído.
    *
-   * @param token       the plain-text activation token received by email
-   * @param rawPassword the plain-text password chosen by the staff member
-   * @throws InvalidActivationTokenException when the token is unknown, expired, already used, or
-   *                                         does not belong to a staff account awaiting activation
+   * @param token       token de ativação em texto claro recebido por e-mail
+   * @param rawPassword senha em texto claro escolhida pelo colaborador
+   * @throws InvalidActivationTokenException quando o token é desconhecido, expirado, já usado ou
+   *                                         não pertence a um colaborador aguardando ativação
    */
   void execute(String token, String rawPassword);
 }

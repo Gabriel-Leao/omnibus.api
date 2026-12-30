@@ -14,9 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Handles customer registration. To avoid user enumeration, this service always completes
- * successfully from the caller's perspective, regardless of whether the email was already
- * registered — the actual outcome is only communicated via email.
+ * Trata o cadastro de clientes. Para evitar enumeração de usuários, este serviço sempre conclui com
+ * sucesso sob a perspectiva do chamador, independentemente de o e-mail já estar cadastrado — o
+ * resultado real é comunicado apenas por e-mail.
  */
 @Service
 @RequiredArgsConstructor
@@ -28,20 +28,19 @@ public class RegisterCustomerService implements RegisterCustomerUseCase {
   private final VerificationTokenIssuer verificationTokenIssuer;
 
   /**
-   * Registers a customer, or quietly notifies the existing account holder when the email address is
-   * already registered.
+   * Cadastra um cliente, ou notifica silenciosamente o titular existente caso o e-mail já esteja
+   * registrado.
    *
-   * <p>For a new email address, the password is encoded, the customer is saved in the pending
-   * activation state, an activation code is issued, and an {@link OtpIssuedEvent} is published. For
-   * an address that is already registered, a {@link DuplicateRegistrationAttemptedEvent} is
-   * published instead and the method returns normally. Both outcomes look identical to the caller,
-   * which prevents user enumeration.
+   * <p>Para um novo e-mail, a senha é codificada, o cliente é salvo em ativação pendente, um código
+   * de ativação é emitido e um {@link OtpIssuedEvent} é publicado. Para um e-mail já registrado, um
+   * {@link DuplicateRegistrationAttemptedEvent} é publicado e o método retorna normalmente. Ambos
+   * os cenários são idênticos para o chamador, evitando enumeração de usuários.
    *
-   * @param name        the customer's full name
-   * @param email       the customer's email address
-   * @param rawPassword the plain-text password chosen by the customer
-   * @param birthDate   the customer's date of birth
-   * @param photoUrl    the public URL of the customer's photo, which may be {@code null}
+   * @param name        nome completo do cliente
+   * @param email       endereço de e-mail do cliente
+   * @param rawPassword senha em texto claro escolhida pelo cliente
+   * @param birthDate   data de nascimento do cliente
+   * @param photoUrl    URL pública da foto do cliente, podendo ser {@code null}
    */
   @Override
   @Transactional

@@ -9,7 +9,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Validates that a value matches one of the constants of a specified enum.
+ * Valida que um valor corresponde a uma das constantes de um enum especificado.
  */
 @Documented
 @Constraint(validatedBy = EnumValueValidator.class)
@@ -18,22 +18,22 @@ import java.lang.annotation.Target;
 public @interface EnumValue {
 
   /**
-   * Returns the enum type whose constants are accepted.
+   * Retorna o tipo enum cujas constantes são aceitas.
    */
   Class<? extends Enum<?>> enumClass();
 
   /**
-   * Returns the default validation message.
+   * Retorna a mensagem padrão de validação.
    */
   String message() default "Value must be one of the accepted options";
 
   /**
-   * Returns the validation groups.
+   * Retorna os grupos de validação.
    */
   Class<?>[] groups() default {};
 
   /**
-   * Returns the validation payload types.
+   * Retorna os tipos de payload de validação.
    */
   Class<? extends Payload>[] payload() default {};
 }

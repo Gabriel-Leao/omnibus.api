@@ -21,7 +21,8 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Central Spring Security wiring: filter chain, role hierarchy, and framework-level beans.
+ * Configuração central do Spring Security: cadeia de filtros, hierarquia de papéis e beans de
+ * infraestrutura.
  */
 @Configuration
 @EnableMethodSecurity // enables @PreAuthorize on service/controller methods
@@ -31,9 +32,9 @@ public class SecurityConfig {
   private String frontendUrl;
 
   /**
-   * Declares the staff role hierarchy: an ADMIN implicitly holds every authority granted to an
-   * EDITOR, which in turn implicitly holds every authority granted to a MANAGER, and so on. A
-   * single {@code hasRole("VIEWER")} check therefore also admits MANAGER, EDITOR and ADMIN.
+   * Declara a hierarquia de papéis de staff: um ADMIN possui implicitamente todas as authorities de
+   * MANAGER, que possui as de EDITOR, e assim por diante. Uma única verificação {@code
+   * hasRole("VIEWER")} portanto também admite EDITOR, MANAGER e ADMIN.
    */
   @Bean
   public RoleHierarchy roleHierarchy() {
@@ -48,7 +49,7 @@ public class SecurityConfig {
   }
 
   /**
-   * Provides the BCrypt password encoder used across the application.
+   * Fornece o codificador de senhas BCrypt utilizado em toda a aplicação.
    */
   @Bean
   public PasswordEncoder passwordEncoder() {
@@ -56,15 +57,15 @@ public class SecurityConfig {
   }
 
   /**
-   * Configures the application's HTTP security filter chain.
+   * Configura a cadeia de filtros de segurança HTTP da aplicação.
    *
-   * <p>The application is stateless and uses JWT authentication. Authentication endpoints under
-   * {@code /auth/**} are publicly accessible, while the JWT filter handles authentication for
-   * protected endpoints.
+   * <p>A aplicação é stateless e usa autenticação JWT. Os fluxos públicos de autenticação,
+   * ativação e documentação OpenAPI ficam liberados explicitamente, enquanto qualquer outra rota
+   * exige autenticação.
    *
-   * @param http                    the HTTP security configuration
-   * @param jwtAuthenticationFilter the filter responsible for JWT authentication
-   * @return the configured security filter chain
+   * @param http                    configuração de segurança HTTP
+   * @param jwtAuthenticationFilter filtro responsável pela autenticação JWT
+   * @return a cadeia de filtros de segurança configurada
    */
   @Bean
   public SecurityFilterChain securityFilterChain(
@@ -81,20 +82,26 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers("/auth/**")
                     .permitAll()
+                    .requestMatchers(HttpMethod.POST, "/admin/staff/activate")
+                    .permitAll()
+                    .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
+                    .permitAll()
+                    .requestMatchers("/actuator/health")
+                    .permitAll()
                     .anyRequest()
-                    .permitAll())
+                    .authenticated())
         .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
     return http.build();
   }
 
   /**
-   * Configures the Cross-Origin Resource Sharing (CORS) policy for the application.
+   * Configura a política de CORS (Cross-Origin Resource Sharing) da aplicação.
    *
-   * <p>Only requests originating from the configured frontend URL are allowed. The configuration
-   * permits the HTTP methods and headers required by the application and enables credentials so
-   * that authenticated requests can include them.
+   * <p>Apenas requisições originadas da URL configurada do front-end são permitidas. A configuração
+   * libera os métodos e cabeçalhos HTTP necessários e habilita credenciais para requisições
+   * autenticadas.
    *
-   * @return the CORS configuration source applied to all application endpoints
+   * @return a fonte de configuração CORS aplicada a todos os endpoints da aplicação
    */
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {

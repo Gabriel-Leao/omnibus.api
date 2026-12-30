@@ -1,7 +1,7 @@
 package br.com.leao.gabriel.omnibus.identity.domain.model;
 
 /**
- * Defines the types of user accounts supported by the domain.
+ * Define os tipos de contas de usuário suportados pelo domínio.
  */
 public enum AccountType {
   STAFF,

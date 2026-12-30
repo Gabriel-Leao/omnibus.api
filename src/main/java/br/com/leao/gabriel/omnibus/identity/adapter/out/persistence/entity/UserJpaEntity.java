@@ -21,7 +21,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Base JPA entity representing persisted user account data.
+ * Entidade JPA base que representa os dados persistidos de uma conta de usuário.
  */
 @Getter
 @Setter
@@ -58,10 +58,10 @@ public abstract class UserJpaEntity {
   private Instant deletedAt;
 
   /**
-   * Stamps both audit timestamps when the entity is first inserted.
+   * Preenche ambos os timestamps de auditoria quando a entidade é inserida pela primeira vez.
    *
-   * <p>Any values set beforehand are replaced, so {@code createdAt} always reflects the moment of
-   * insertion.
+   * <p>Quaisquer valores definidos anteriormente são substituídos, garantindo que {@code createdAt}
+   * reflita sempre o momento da inserção.
    */
   @PrePersist
   private void prePersist() {
@@ -70,9 +70,9 @@ public abstract class UserJpaEntity {
   }
 
   /**
-   * Refreshes {@code updatedAt} whenever the entity is updated.
+   * Atualiza {@code updatedAt} sempre que a entidade é modificada.
    *
-   * <p>{@code createdAt} is left untouched.
+   * <p>{@code createdAt} permanece inalterado.
    */
   @PreUpdate
   private void preUpdate() {

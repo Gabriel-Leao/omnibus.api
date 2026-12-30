@@ -5,7 +5,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Adapts BCrypt password encoding to the application's password encoder port.
+ * Adapta a codificação de senhas BCrypt ao port de codificação de senhas da aplicação.
  */
 @Component
 public class BcryptPasswordEncoderAdapter implements PasswordEncoderPort {
@@ -13,7 +13,7 @@ public class BcryptPasswordEncoderAdapter implements PasswordEncoderPort {
   private final BCryptPasswordEncoder delegate = new BCryptPasswordEncoder();
 
   /**
-   * Encodes a raw password using BCrypt.
+   * Codifica uma senha em texto claro usando BCrypt.
    */
   @Override
   public String encode(String rawPassword) {
@@ -21,7 +21,7 @@ public class BcryptPasswordEncoderAdapter implements PasswordEncoderPort {
   }
 
   /**
-   * Checks whether a raw password matches an encoded password.
+   * Verifica se uma senha em texto claro corresponde a uma senha codificada.
    */
   @Override
   public boolean matches(String rawPassword, String encodedPassword) {

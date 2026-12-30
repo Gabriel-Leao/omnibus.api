@@ -1,10 +1,9 @@
 package br.com.leao.gabriel.omnibus.identity.event;
 
 /**
- * Published when a customer has activated their account and should receive a welcome
- * confirmation.
+ * Publicado quando um cliente ativa sua conta e deve receber o e-mail de boas-vindas.
  *
- * @param email the customer's email address
- * @param name  the customer's display name
+ * @param email endereço de e-mail do cliente
+ * @param name  nome de exibição do cliente
  */
 public record CustomerRegisteredEvent(String email, String name) {}

@@ -6,10 +6,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
 /**
- * Request payload for confirming an account activation code.
+ * Payload de requisição para confirmação de um código de verificação OTP.
  *
- * @param email the customer's email address
- * @param code  the six-digit activation code
+ * @param email endereço de e-mail do cliente
+ * @param code  código de seis dígitos recebido por e-mail
  */
 @Schema(description = "OTP code received by email")
 public record VerifyCodeRequest(

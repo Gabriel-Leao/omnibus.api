@@ -1,17 +1,17 @@
 package br.com.leao.gabriel.omnibus.identity.adapter.in.web.validation.passwordmatches;
 
 /**
- * Defines the password fields used by the password matching validator.
+ * Define os campos de senha utilizados pelo validador de correspondência de senhas.
  */
 public interface PasswordConfirmable {
 
   /**
-   * Returns the password value.
+   * Retorna o valor da senha.
    */
   String password();
 
   /**
-   * Returns the password confirmation value.
+   * Retorna o valor da confirmação de senha.
    */
   String confirmPassword();
 }
